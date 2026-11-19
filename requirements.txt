@@ -1,0 +1,11 @@
+# MMAILS runs on Python 3.11 (macOS, Apple Silicon) with these libraries, at the exact versions the
+# benchmark was run with. matplotlib only draws the figures of report.py.
+#
+#   conda create -n mmails python=3.11
+#   conda activate mmails
+#   pip install -r requirements.txt
+numpy==2.4.4
+numba==0.65.1
+llvmlite==0.47.0
+scipy==1.17.1
+matplotlib==3.10.9

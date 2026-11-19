@@ -1,0 +1,16 @@
+MMAILS: best solution found for this instance
+
+instance      ch130_n129_bounded-strongly-corr_01
+class         A
+objective     9707.443392285815
+seed          3041 (the best of 10 run(s), 600 s each)
+profit        17628
+weight        10328 of capacity 10329
+travel time   8426.12405075977
+checked       yes, recomputed from the instance file
+
+TOUR (130 cities, by city label, starting at the depot, city 1)
+1 130 50 2 54 17 34 31 27 100 116 79 95 24 29 15 19 43 104 127 107 48 25 113 32 36 84 119 111 123 101 82 57 9 56 65 52 75 74 99 73 92 91 72 49 58 53 120 60 51 42 44 40 47 23 122 55 6 102 10 14 96 67 13 78 121 126 30 59 90 125 85 66 28 115 83 3 114 108 8 18 21 33 22 37 93 20 46 80 118 35 4 106 38 12 87 81 103 77 94 89 110 98 68 63 70 97 7 26 88 86 69 64 124 129 61 109 76 11 5 45 16 128 105 62 112 117 39 71 41
+
+PACKED ITEMS (34 items, by item label)
+1 2 3 4 18 19 20 21 40 43 44 49 50 51 60 61 62 63 65 66 67 68 70 84 85 86 87 104 106 107 108 116 127 128

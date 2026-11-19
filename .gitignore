@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Python environments: MMAILS uses the libraries in requirements.txt
+.venv/
+venv/
+env/
+python/
+
+# Editors
+.vscode/
+.idea/
+
+
