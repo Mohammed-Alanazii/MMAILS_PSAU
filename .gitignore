@@ -15,4 +15,24 @@ python/
 .vscode/
 .idea/
 
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*-SAVE-ERROR
+*.bak
+*.backup
+_build/
+build/
+
 
