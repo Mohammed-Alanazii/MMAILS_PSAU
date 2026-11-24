@@ -182,6 +182,7 @@ ILS & Iterated Local Search \\
 \input{chapter_02.tex}
 \input{chapter_03.tex}
 \input{chapter_04.tex}
+\input{appendix.tex}
 
 %=====================================================================
 % REFERENCES
@@ -191,40 +192,7 @@ ILS & Iterated Local Search \\
     title={References}
 ]
 
-%=====================================================================
-% APPENDICES
-%=====================================================================
-\appendix
 
-\chapter{Additional Results}
-
-\chapter{Mathematical Details}
-\begin{table}[htbp]
-\centering
-\caption[Mathematical notation of the TTP1 model]{Notation of the TTP1 model, following Polyakovskiy et al.~\cite{polyakovskiy2014comprehensive}}
-\label{tab:notation}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{@{}lX@{}}
-\toprule
-\textbf{Symbol} & \textbf{Meaning} \\
-\midrule
-$N=\{1,\dots,n\}$ & Cities; the thief starts and ends at city 1 \\
-$d_{ij}$ & Distance between cities $i$ and $j$ \\
-$M_i=\{1,\dots,m_i\}$ & Items of city $i$ ($M_1=\emptyset$); $m$ is the total number of items \\
-$I_{ik}$, $p_{ik}$, $w_{ik}$ & Item $k$ of city $i$, its profit and its weight \\
-$C$ & Capacity of the knapsack \\
-$R$ & Renting rate, paid per unit of travel time \\
-$v_{\max}$, $v_{\min}$ & Speed with an empty and with a full knapsack \\
-$\nu$ & $(v_{\max}-v_{\min})/C$, the fall in speed per unit of weight \\
-$\Pi=(x_1,\dots,x_n)$ & Tour, a permutation of $N$ with $x_1=1$ \\
-$P=(y_{ik})$ & Packing plan; $y_{ik}=1$ if item $I_{ik}$ is picked up \\
-$W_j$ & Weight carried when leaving the $j$-th city of the tour, Eq.~\eqref{eq:weight} \\
-$v(W)$ & Speed with weight $W$ in the knapsack, Eq.~\eqref{eq:speed} \\
-$T(\Pi,P)$ & Total travel time, Eq.~\eqref{eq:time} \\
-$Z(\Pi,P)$ & Objective: total profit minus $R\,T(\Pi,P)$, Eq.~\eqref{eq:objective} \\
-\bottomrule
-\end{tabularx}
-\end{table}
 \chapter{Reproducibility Checklist}
 
 \chapter{Data Statement and Ethics Documentation}

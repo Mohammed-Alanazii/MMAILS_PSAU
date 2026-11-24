@@ -3,7 +3,7 @@
 
 \section{History of the TTP}
 Bonyadi et al. introduced the TTP in 2013 with two variants, TTP1 and TTP2 based on the number of objective it depends on. TTP1 has mono objective which is to maximize the total profit while TTP2 has two objectives maximize the total profit
-and minimize the travel time \cite{bonyadi2013travelling}. TTP1 studied in this thesis and it is defined formally in section \ref{sec:Definitions}.
+and minimize the travel time \cite{bonyadi2013travelling}. TTP1 studied in this thesis and it is defined formally in section~\ref{sec:Definitions}.
 In 2014 Polyakovskiy et al. introduce and published a benchmark instances that can be used for TTP. they use 81 TSPLIB instances ranging from 51 to 85900 cities, with three knapsack types (uncorrelated, uncorrelated with similar weights, and bounded strongly correlated)
 and four items factors (1,3,5, or 10 items per city) and ten capacity categories resulting in total of $81 \times 3 \times 4 \times 10 = 9{,}720$ instances\cite{polyakovskiy2014comprehensive}.
 Polyakovskiy and Neumann later on studied the packing side of the problem on its own. In 2015 a variant of TTP called Packing While Traveling (PWT) was introduce by them, a non-linear knapsack
@@ -14,7 +14,7 @@ Furthermore, other variants of TTP introduced. The multiple travelling thieves p
 In 2018 The thief orienteering problem (ThOP) introduced where it focus on orienteering problem, the thief has fixed start and end points and a time limit, and chooses which cities to visit and which items to collect \cite{santos2018thief}.
 late in 2024 The chance-constrained TTP (CCTTP) introduced which has stochastic item weights, and its capacity constraint may be violated only with a small probability \cite{pathirage2024chance}.
 Finally, in 2026 The TTP with time window (TTPTW) introduced, TTPTW allows items to be collected only within given time windows \cite{angmalisang2026traveling}.
-The Fig.\ref{fig:ttp-timeline} shows a brief history for The Travelling Thief Problem TTP.
+The Fig.~\ref{fig:ttp-timeline} shows a brief history for The Travelling Thief Problem TTP.
 
 \begin{figure}[htbp]
   \centering
@@ -31,7 +31,7 @@ This section will defines the two core problems of the TTP which the compination
 
 \subsection{The Travelling Salesman and Knapsack}
 in the TSP problem there are $n$ cities has distances $d{i_j}$ between it, the salesman must visit each city exactly once and return to the start point (depot), the objective function of TSP is
-to minimize the total travel time and find the shortest tour $\Pi=(x_1,\dots,x_n)$ as show in Eq.\ref{eq:tsp}.
+to minimize the total travel time and find the shortest tour $\Pi=(x_1,\dots,x_n)$ as show in Eq.~\ref{eq:tsp}.
 
 \begin{equation}
   \min_{\Pi}\; \sum_{j=1}^{n-1} d_{x_j x_{j+1}} + d_{x_n x_1}.
@@ -40,7 +40,7 @@ to minimize the total travel time and find the shortest tour $\Pi=(x_1,\dots,x_n
 
 
 While in 0-1 KP there are $m$ items with profit $p{j}$, weights $w{j}$ and knapsack capacity $C$, the objective function of KP is to maximize
-profits without exceeding the knapsack capacity as show in Eq.\ref{eq:kp}.
+profits without exceeding the knapsack capacity as show in Eq.~\ref{eq:kp}.
 \begin{equation}
   \max \sum_{j=1}^{m} p_j y_j
   \quad \text{subject to} \quad \sum_{j=1}^{m} w_j y_j \le C, \qquad y_j \in \{0,1\},
@@ -48,7 +48,7 @@ profits without exceeding the knapsack capacity as show in Eq.\ref{eq:kp}.
 \end{equation}
 
 \subsection{The TTP1 Modeling}
-This thesis use TTP1 modeling and formulation of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive} on the benchmark described in \ref{sec:Benchmark Instances}.
+This thesis use TTP1 modeling and formulation of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive} on the benchmark described in~\ref{sec:Benchmark Instances}.
 In the original model of TTP introduced by Bonyadi et al \cite{bonyadi2013travelling} an item can be available in more than one city, while in the model of in the formulation of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive}, 
 which El Yafraniet al. describe as a simplified version that focuses on the interdependence \cite{yafrani2022fitness}, each item found in exactly one city and the first city holds no items.
 
@@ -58,7 +58,7 @@ The thief rents a knapsack of capacity $C$ and pays a renting rate $R$ for each 
 
 \subsubsection{Solution}
 A solution consists of a tour $\Pi=(x_1,\dots,x_n)$, a permutation of the cities that starts at $x_1=1$, and a packing plan $P=(y_{ik})$, where $y_{ik}=1$ if item $I_{ik}$ is picked up in city $i$ and $y_{ik}=0$ otherwise. 
-The thief visits the cities in the order of $\Pi$ and returns to city~1. When the thief leaves the $j$-th city of the tour, the knapsack holds the items picked up in the first $j$ cities, $x_1,\dots,x_j$, so its weight \ref{eq:weight}
+The thief visits the cities in the order of $\Pi$ and returns to city~1. When the thief leaves the $j$-th city of the tour, the knapsack holds the items picked up in the first $j$ cities, $x_1,\dots,x_j$, so its weight ~\ref{eq:weight}
 \begin{equation}
   W_j = \sum_{i \in \{x_1,\dots,x_j\}} \; \sum_{k \in M_i} w_{ik}\, y_{ik}.
   \label{eq:weight}
@@ -93,7 +93,7 @@ TTP1 objective function aim to maximize the total profit of the packed items aft
 \end{align}
 
 Eq.\eqref{eq:objective} is thus the profit of the KP, Eq.~\eqref{eq:kp}, minus the rent for the travel time of Eq.\eqref{eq:time}, and Eq.\eqref{eq:capacity} is the capacity constraint of the KP.
-Table~\ref{tab:notation} summarises the notation.
+Table~~\ref{tab:notation} summarises the notation.
 Our proposed algorithm (MMAILS) use exactly this objective function  and speed function, with the distances of the benchmark, which are Euclidean distances rounded up to the next integer.
 
 
@@ -101,10 +101,10 @@ Our proposed algorithm (MMAILS) use exactly this objective function  and speed f
 
 \subsubsection{TTP Example and Properties}
 
-Fig.\ref{fig:ttp_example}(a) shows the example instance of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive}, and Table~\ref{tab:ttp_example} compares three of its solutions.
+Fig.~\ref{fig:ttp_example}(a) shows the example instance of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive}, and Table~\ref{tab:ttp_example} compares three of its solutions.
 Solution~B is the optimal solution reported by the authors $Z=50$, the authors evaluation of all 72 feasible solutions insure that it is the only one.
 Solution~C gives the same tour in the opposite direction with the same items.
-The items are now carried for a longer part of the tour, where by Eq.~\eqref{eq:speed} the thief moves get slowly Fig.\ref{fig:ttp_example}(b), so $Z$ falls to 36.5. 
+The items are now carried for a longer part of the tour, where by Eq.~\eqref{eq:speed} the thief moves get slowly Fig.~\ref{fig:ttp_example}(b), so $Z$ falls to 36.5. 
 Solution~A get both the shortest tour witandh the best knapsack packing, collect only item $I_{31}$, which fully fills the knapsack and slows the thief to $v_{\min}$,so $Z=-10$.
 
 
@@ -151,7 +151,7 @@ They are built from 20 TSP instances, from eil76 with 76 cities to pla33810 with
 \end{itemize}
 
 
-The instances have 75 to 338,090 items and capacities from 5,780 to 153,960,049 (Table \ref{tab:instances}) \cite{namazi2023solving}, these instances are used by all nine SOTA algorithms in the published results,
+The instances have 75 to 338,090 items and capacities from 5,780 to 153,960,049 (Table~\ref{tab:instances}) \cite{namazi2023solving}, these instances are used by all nine SOTA algorithms in the published results,
 used to Compare with our proposed algorithm (MMAILS) \cite{el2018efficiently,namazi2023solving,namazi2019cooperative,el2016population,zhang2021solving,nguyen2023simulated}
 \begin{table}[H]
 \centering
@@ -216,16 +216,53 @@ For every ordered pair of cities $(i,j)$ with $i \neq j$, the model has three va
 \end{itemize}
 
 \subsection{Objective Function and Constraints}
-\textbf{Objective function}: The main objective function of TTP1 is to maximize total profit minus the pack rent rate for the total travel time as in Eq.\ref{eq:gurobi_objective}.
-
-\textbf{Constraints}: The model has seven constraints as follow:
-\begin{itemize}
-  \item 
-\end{itemize}
+\textbf{Objective function}: The main objective function of TTP1 is to maximize total profit minus the pack rent rate for the total travel time as in Eq.~\ref{eq:gurobi_objective}.
 \begin{equation}
   \max\ \sum_{i=2}^{n} \sum_{k \in M_i} p_{ik}\, y_{ik} \;-\; R \sum_{i \neq j} t_{ij}.
   \label{eq:gurobi_objective}
 \end{equation}
+\textbf{Constraints}: The model has seven constraints as follow:
+\begin{itemize}
+  \item \textbf{Capacity}: the picked items should not exceed the knapsack capacity as in Eq.~\ref{eq:gurobi_capacity}
+  \begin{equation}
+    \sum_{i=2}^{n} \sum_{k \in M_i} w_{ik}\, y_{ik} \leq C.
+    \label{eq:gurobi_capacity}
+  \end{equation}
+
+  \item \textbf{Flow Conservation}: the thief should visit and leave every city once and only once as in Eq.~\ref{eq:gurobi_flow_conv}
+  \begin{equation}
+        \sum_{j \neq i} x_{ij} = 1, \qquad \sum_{j \neq i} x_{ji} = 1 \qquad \forall i \in N.
+    \label{eq:gurobi_flow_conv}
+  \end{equation}
+
+  \item \textbf{Weight Flow Conservation}: the knapsack weight when leave a city equal to the arrival knapsack weight plus the picked up weight in this city as in Eq.~\ref{eq:gurobi_weight_flow_conv}
+  \begin{equation}
+    \sum_{j \neq i} f_{ij} - \sum_{j \neq i} f_{ji} = \sum_{k \in M_i} w_{ik}\, y_{ik}
+    \qquad \forall i \in N \setminus \{1\}.
+    \label{eq:gurobi_weight_flow_conv}
+  \end{equation}
+
+  \item \textbf{Empty Start}: the thief always leave the starting city 1 with an empty knapsack as show in Eq.~\ref{eq:gurobi_empty_start}
+  \begin{equation}
+    f_{1j} = 0 \qquad \forall j \neq 1.
+    \label{eq:gurobi_empty_start}
+  \end{equation} 
+
+\item \textbf{Linking}: weight can only be carried on edges of the tour as in Eq.~\ref{eq:gurobi_linking}
+\begin{equation}
+  f_{ij} \leq C\, x_{ij} \qquad \forall i \neq j.
+  \label{eq:gurobi_linking}
+\end{equation}
+
+\item \textbf{Travel time (big-M)}: bounds the travel time on each cross edge, where $\varphi(f_{ij})$ is a piecewise-linear approximation of the inverse velocity $1/v(f_{ij})$. 
+The big-M constant $M_{ij} = d_{ij}/v_{\min}$, representing the maximum possible travel time on edge $(i,j)$, deactivates the constraint when the edge is not used ($x_{ij} = 0$), as in Eq.~\ref{eq:gurobi_bigM}
+  \begin{equation}
+    t_{ij} \geq d_{ij}\, \varphi(f_{ij}) - M_{ij}\,(1 - x_{ij}) \qquad \forall i \neq j.
+    \label{eq:gurobi_bigM}
+  \end{equation}
+
+\end{itemize}
+\textbf{Setting and Instances}: Gruobi 13.0.3 with academic user was used, the time budget was 600 sec per instances, and 600 instances with different sizes was used as in Table~\ref{tab:gurobi_instances}.
 \section{Thesis Structure}
 
 \section{Chapter Summary}

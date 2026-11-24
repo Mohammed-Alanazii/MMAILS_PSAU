@@ -1,0 +1,53 @@
+\appendix
+\label{appendix}
+\chapter{Additional Results}
+
+\chapter{Mathematical Details}
+\begin{table}[htbp]
+\centering
+\caption[Mathematical notation of the TTP1 model]{Notation of the TTP1 model, following Polyakovskiy et al.~\cite{polyakovskiy2014comprehensive}}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N=\{1,\dots,n\}$ & Cities; the thief starts and ends at city 1 \\
+$d_{ij}$ & Distance between cities $i$ and $j$ \\
+$M_i=\{1,\dots,m_i\}$ & Items of city $i$ ($M_1=\emptyset$); $m$ is the total number of items \\
+$I_{ik}$, $p_{ik}$, $w_{ik}$ & Item $k$ of city $i$, its profit and its weight \\
+$C$ & Capacity of the knapsack \\
+$R$ & Renting rate, paid per unit of travel time \\
+$v_{\max}$, $v_{\min}$ & Speed with an empty and with a full knapsack \\
+$\nu$ & $(v_{\max}-v_{\min})/C$, the fall in speed per unit of weight \\
+$\Pi=(x_1,\dots,x_n)$ & Tour, a permutation of $N$ with $x_1=1$ \\
+$P=(y_{ik})$ & Packing plan; $y_{ik}=1$ if item $I_{ik}$ is picked up \\
+$W_j$ & Weight carried when leaving the $j$-th city of the tour, Eq.~\eqref{eq:weight} \\
+$v(W)$ & Speed with weight $W$ in the knapsack, Eq.~\eqref{eq:speed} \\
+$T(\Pi,P)$ & Total travel time, Eq.~\eqref{eq:time} \\
+$Z(\Pi,P)$ & Objective: total profit minus $R\,T(\Pi,P)$, Eq.~\eqref{eq:objective} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{The 600 instances solved with Gurobi.}
+\label{tab:gurobi_instances}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{\textbf{Items (per city)}} & & \\
+\cmidrule(lr){3-6}
+\textbf{Graph} & \textbf{Cities} & \textbf{1} & \textbf{3} & \textbf{5} & \textbf{10} & \textbf{Capacity} & \textbf{Instances} \\
+\midrule
+toy-11 & 11 & 10 & 30 & 50 & 100 & 400--91{,}352 & 120 \\
+toy-21 & 21 & 20 & 60 & 100 & 200 & 858--182{,}660 & 120 \\
+toy-31 & 31 & 30 & 90 & 150 & 300 & 1{,}405--274{,}089 & 120 \\
+toy-41 & 41 & 40 & 120 & 200 & 400 & 2{,}025--365{,}550 & 120 \\
+eil51 & 51 & 50 & 150 & 250 & 500 & 2{,}226--456{,}639 & 120 \\
+\midrule
+Total & & & & & & & 600 \\
+\bottomrule
+\end{tabular}
+\end{table}
