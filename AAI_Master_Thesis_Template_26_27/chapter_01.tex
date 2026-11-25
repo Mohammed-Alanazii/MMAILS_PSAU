@@ -203,6 +203,7 @@ This section will give examples of TTP applications from the real world.
 \end{itemize}
 
 \section{Gurobi Modelling For TTP Problem}
+\label{sec:gurobi}
 The exact method to solve TTP was and still rare. Wu et al. \cite{wu2017exact} proposed dynamic programming, branch and bound and constraint programming and solved instances with up to 20 cities.
 And Kapancioglu et al. recently proposed mixed-integer linear programming (MILP) formulations and an exact algorithm for the TTP \cite{kapancioglu2026formulations}.
 This section will presents the mathematical modeling (MIP) that use to solve TTP with Gurobi solver.
@@ -235,14 +236,14 @@ For every ordered pair of cities $(i,j)$ with $i \neq j$, the model has three va
     \label{eq:gurobi_flow_conv}
   \end{equation}
 
-  \item \textbf{Weight Flow Conservation}: the knapsack weight when leave a city equal to the arrival knapsack weight plus the picked up weight in this city as in Eq.~\ref{eq:gurobi_weight_flow_conv}
+  \item \textbf{Weight Flow Conservation}: the knapsack weight when leaving a city is equal to the arrival knapsack weight plus the picked up weight in this city as in Eq.~\ref{eq:gurobi_weight_flow_conv}
   \begin{equation}
     \sum_{j \neq i} f_{ij} - \sum_{j \neq i} f_{ji} = \sum_{k \in M_i} w_{ik}\, y_{ik}
     \qquad \forall i \in N \setminus \{1\}.
     \label{eq:gurobi_weight_flow_conv}
   \end{equation}
 
-  \item \textbf{Empty Start}: the thief always leave the starting city 1 with an empty knapsack as show in Eq.~\ref{eq:gurobi_empty_start}
+  \item \textbf{Empty Start}: the thief always leaves the starting city 1 with an empty knapsack as show in Eq.~\ref{eq:gurobi_empty_start}
   \begin{equation}
     f_{1j} = 0 \qquad \forall j \neq 1.
     \label{eq:gurobi_empty_start}
@@ -254,15 +255,80 @@ For every ordered pair of cities $(i,j)$ with $i \neq j$, the model has three va
   \label{eq:gurobi_linking}
 \end{equation}
 
-\item \textbf{Travel time (big-M)}: bounds the travel time on each cross edge, where $\varphi(f_{ij})$ is a piecewise-linear approximation of the inverse velocity $1/v(f_{ij})$. 
+\item \textbf{Travel time (big-M)}: bounds the travel time on each directed edge, where $\varphi(f_{ij})$ is a piecewise-linear approximation of the inverse velocity $1/v(f_{ij})$. 
 The big-M constant $M_{ij} = d_{ij}/v_{\min}$, representing the maximum possible travel time on edge $(i,j)$, deactivates the constraint when the edge is not used ($x_{ij} = 0$), as in Eq.~\ref{eq:gurobi_bigM}
   \begin{equation}
     t_{ij} \geq d_{ij}\, \varphi(f_{ij}) - M_{ij}\,(1 - x_{ij}) \qquad \forall i \neq j.
     \label{eq:gurobi_bigM}
   \end{equation}
 
+  \item \textbf{Subtour Elimination}: the tour should be one cycle through all the cities, not several separate cycles (subtours), as in Eq.~\ref{eq:gurobi_subtour}
+  \begin{equation}
+    \sum_{i \in S} \sum_{j \in S,\, j \neq i} x_{ij} \leq |S| - 1
+    \qquad \forall S \subset N,\ 2 \leq |S| \leq n-1.
+    \label{eq:gurobi_subtour}
+  \end{equation}
 \end{itemize}
-\textbf{Setting and Instances}: Gruobi 13.0.3 with academic user was used, the time budget was 600 sec per instances, and 600 instances with different sizes was used as in Table~\ref{tab:gurobi_instances}.
-\section{Thesis Structure}
+\textbf{Setting and Instances}: Gurobi 13.0.3 with academic licence was used, the time budget was 600 sec per instances, and 600 instances with different sizes was used as in Table~\ref{tab:gurobi_instances}.
 
-\section{Chapter Summary}
+\section{Hexaly Modelling For TTP Problem}
+Hexaly Optimizer is a solver for optimisation models written in a non-linear and set-based modelling formalism, it explores the search space defined by the model for near optimal solutions to the given objective. 
+Its models can use list decisions, which represent ordered collections of distinct values, Boolean decisions, and non-linear operators such as division, square root, and rounding up. 
+This section presents the mathematical model used to solve the TTP with the Hexaly solver; unlike the Gurobi model in Section~\ref{sec:gurobi}, it requires no piecewise-linear approximation.
+
+\subsection{Decision Variables}
+The model has one list variable for the tour, and each item has one Boolean variable:
+\begin{itemize}
+  \item $L = (L_1, \dots, L_{n-1})$: a list variable that holds the cities visited after city $1$, in the order of the tour; the values in a list are all different. Where city $1$ is the start and the end of the tour, written $L_0 = L_n = 1$;
+  \item $y_{ik} \in \{0,1\}$: equal to 1 if item $I_{ik}$ is picked up.
+\end{itemize}
+
+\subsection{Expressions}
+The model computes four expressions from the decision variables, exactly and without approximation:
+\begin{itemize}
+  \item \textbf{Picked Weight}: the total weight of the items picked up in city $i$ as in Eq.~\ref{eq:hexaly_picked}
+  \begin{equation}
+    \omega_i = \sum_{k \in M_i} w_{ik}\, y_{ik} \qquad \forall i \in N.
+    \label{eq:hexaly_picked}
+  \end{equation}
+
+  \item \textbf{Carried Weight}: the knapsack weight when the thief leaves city $L_j$ equal to the knapsack weight when leaving the previous city plus the picked up weight in city $L_j$, built as a recursive array as in Eq.~\ref{eq:hexaly_weight}
+  \begin{equation}
+    W_0 = 0, \qquad W_j = W_{j-1} + \omega_{L_j} \qquad j = 1, \dots, n-1.
+    \label{eq:hexaly_weight}
+  \end{equation}
+
+  \item \textbf{Distance}: the Euclidean distance between two coordinates $(X_i, Y_i)$ of the cities as in Eq.~\ref{eq:hexaly_distance}
+  \begin{equation}
+    d_{ij} = \left\lceil \sqrt{(X_i - X_j)^2 + (Y_i - Y_j)^2}\, \right\rceil.
+    \label{eq:hexaly_distance}
+  \end{equation}
+
+  \item \textbf{Travel Time}: the total travel time of the tour, where each distance is divided by the velocity $v_{\max} - \nu W_j$ with the knapsack weight carried on that edge as in Eq.~\ref{eq:hexaly_time}
+  \begin{equation}
+    T = \sum_{j=0}^{n-1} \frac{d_{L_j L_{j+1}}}{v_{\max} - \nu W_j}.
+    \label{eq:hexaly_time}
+  \end{equation}
+\end{itemize}
+
+\subsection{Objective Function and Constraints}
+\textbf{Objective function}: The main objective function of TTP1 is to maximize total profit minus the pack rent rate for the total travel time $T$ as in Eq.~\ref{eq:hexaly_objective}.
+\begin{equation}
+  \max\ \sum_{i=2}^{n} \sum_{k \in M_i} p_{ik}\, y_{ik} \;-\; R\, T.
+  \label{eq:hexaly_objective}
+\end{equation}
+
+\textbf{Constraints}: The model has two constraints as follos:
+\begin{itemize}
+  \item \textbf{All Cities Visited}: the list should contain all the $n-1$ cities after city $1$, so the thief visits every city once and only once as in Eq.~\ref{eq:hexaly_count}
+  \begin{equation}
+    |L| = n - 1.
+    \label{eq:hexaly_count}
+  \end{equation}
+
+  \item \textbf{Capacity}: the picked items should not exceed the knapsack capacity as in Eq.~\ref{eq:hexaly_capacity}
+  \begin{equation}
+    \sum_{i=2}^{n} \sum_{k \in M_i} w_{ik}\, y_{ik} \leq C.
+    \label{eq:hexaly_capacity}
+  \end{equation}
+\end{itemize}
