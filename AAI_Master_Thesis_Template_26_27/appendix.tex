@@ -12,16 +12,16 @@
 \toprule
 \textbf{Symbol} & \textbf{Meaning} \\
 \midrule
-$N=\{1,\dots,n\}$ & Cities; the thief starts and ends at city 1 \\
+$N=\{1,\dots,n\}$ & Cities, the thief starts and ends at city 1 \\
 $d_{ij}$ & Distance between cities $i$ and $j$ \\
-$M_i=\{1,\dots,m_i\}$ & Items of city $i$ ($M_1=\emptyset$); $m$ is the total number of items \\
+$M_i=\{1,\dots,m_i\}$ & Items of city $i$ ($M_1=\emptyset$), $m$ is the total number of items \\
 $I_{ik}$, $p_{ik}$, $w_{ik}$ & Item $k$ of city $i$, its profit and its weight \\
 $C$ & Capacity of the knapsack \\
 $R$ & Renting rate, paid per unit of travel time \\
 $v_{\max}$, $v_{\min}$ & Speed with an empty and with a full knapsack \\
 $\nu$ & $(v_{\max}-v_{\min})/C$, the fall in speed per unit of weight \\
 $\Pi=(x_1,\dots,x_n)$ & Tour, a permutation of $N$ with $x_1=1$ \\
-$P=(y_{ik})$ & Packing plan; $y_{ik}=1$ if item $I_{ik}$ is picked up \\
+$P=(y_{ik})$ & Packing plan, $y_{ik}=1$ if item $I_{ik}$ is picked up \\
 $W_j$ & Weight carried when leaving the $j$-th city of the tour, Eq.~\eqref{eq:weight} \\
 $v(W)$ & Speed with weight $W$ in the knapsack, Eq.~\eqref{eq:speed} \\
 $T(\Pi,P)$ & Total travel time, Eq.~\eqref{eq:time} \\
@@ -48,6 +48,81 @@ toy-41 & 41 & 40 & 120 & 200 & 400 & 2{,}025--365{,}550 & 120 \\
 eil51 & 51 & 50 & 150 & 250 & 500 & 2{,}226--456{,}639 & 120 \\
 \midrule
 Total & & & & & & & 600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Reproducibility Checklist}
+
+\chapter{Data Statement and Ethics Documentation}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the solution approaches to the TTP.}
+\label{tab:approaches}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Family & Published paper & How the tour and the packing interact & Largest instance & Time per run \\
+\midrule
+Exact and approximation &
+Wu et al.~\cite{wu2017exact}, Kapancioglu et al.~\cite{kapancioglu2026formulations} &
+Both are decided together and solved to optimality &
+20 cities, two instances with more than 50 nodes &
+86,400~s, 14,400~s \\
+Constructive and greedy &
+S5~\cite{faulkner2015approximate}, RWS~\cite{zhang2021solving} &
+Tour first, then items scored and packed along the fixed tour &
+85,900 cities &
+600~s \\
+Single-solution &
+CoSolver2B~\cite{el2015cosolver2b}, SAVI~\cite{nguyen2023simulated} &
+Tour moves and packing moves alternated, or joined in one neighbourhood~\cite{el2017local} &
+33,810 cities &
+600~s \\
+Population-based &
+MATLS~\cite{mei2014improving}, MMAS~\cite{wagner2016stealing} &
+Operators change both parts, the TTP is solved as a whole &
+33,810 cities &
+600~s \\
+Cooperative and coordination &
+CoSolver~\cite{bonyadi2014socially}, CoCo+~\cite{namazi2023solving} &
+Separate solvers that exchange information, or the packing changed together with the tour &
+33,810 cities &
+600~s \\
+Hyper-heuristics &
+GPHS*~\cite{el2018hyperheuristic}, HSEDA~\cite{martins2017hseda} &
+A search over combinations of tour and packing heuristics &
+783 cities &
+600~s \\
+Learning-based &
+ReinforceNS~\cite{wu2024reinforcens}, CoEvo-AHD~\cite{llm2026cocoheuristic} &
+A learned model guides the moves, or an LLM writes route and selection operators &
+33,810 cities &
+600~s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Characteristics of the TTP variants.}
+\label{tab:variants}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Characteristic & TTP1 & PWT & TTP2 & MTTP & DTTP & ThOP & TTPTW & CCTTP \\
+\midrule
+Fixed route & -- & \checkmark & -- & -- & -- & -- & -- & -- \\
+All cities visited & \checkmark & \checkmark & \checkmark & -- & \checkmark & -- & \checkmark & \checkmark \\
+Several thieves & -- & -- & -- & \checkmark & -- & -- & -- & -- \\
+Time windows & -- & -- & -- & -- & -- & -- & \checkmark & -- \\
+Time limit & -- & -- & -- & -- & -- & \checkmark & -- & -- \\
+Rent for travel time & \checkmark & \checkmark & -- & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
+Two objectives & -- & -- & \checkmark & -- & \checkmark & -- & -- & -- \\
+Changes over time & -- & -- & -- & -- & \checkmark & -- & -- & -- \\
+Stochastic weights & -- & -- & -- & -- & -- & -- & -- & \checkmark \\
 \bottomrule
 \end{tabular}
 \end{table}

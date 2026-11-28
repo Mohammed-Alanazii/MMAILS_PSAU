@@ -2,18 +2,18 @@
 \label{ch:chapter_01}
 
 \section{History of the TTP}
-Bonyadi et al. introduced the TTP in 2013 with two variants, TTP1 and TTP2 based on the number of objective it depends on. TTP1 has mono objective which is to maximize the total profit while TTP2 has two objectives maximize the total profit
-and minimize the travel time \cite{bonyadi2013travelling}. TTP1 studied in this thesis and it is defined formally in section~\ref{sec:Definitions}.
-In 2014 Polyakovskiy et al. introduce and published a benchmark instances that can be used for TTP. they use 81 TSPLIB instances ranging from 51 to 85900 cities, with three knapsack types (uncorrelated, uncorrelated with similar weights, and bounded strongly correlated)
-and four items factors (1,3,5, or 10 items per city) and ten capacity categories resulting in total of $81 \times 3 \times 4 \times 10 = 9{,}720$ instances\cite{polyakovskiy2014comprehensive}.
+Bonyadi et al.\ introduced the TTP in 2013 with two variants, TTP1 and TTP2 based on the number of objective it depends on. TTP1 has mono objective which is to maximize the total profit while TTP2 has two objectives maximize the total profit
+and minimize the travel time~\cite{bonyadi2013travelling}. TTP1 studied in this thesis and it is defined formally in section~\ref{sec:Definitions}.
+In 2014 Polyakovskiy et al.\ introduce and published a benchmark instances that can be used for TTP. they use 81 TSPLIB instances ranging from 51 to 85900 cities, with three knapsack types (uncorrelated, uncorrelated with similar weights, and bounded strongly correlated)
+and four items factors (1,3,5, or 10 items per city) and ten capacity categories resulting in total of $81 \times 3 \times 4 \times 10 = 9{,}720$ instances~\cite{polyakovskiy2014comprehensive}.
 Polyakovskiy and Neumann later on studied the packing side of the problem on its own. In 2015 a variant of TTP called Packing While Traveling (PWT) was introduce by them, a non-linear knapsack
 problem that arises when items are packed along a fixed route and travel time is taken into account, showed that its constrained and unconstrained versions are both NP-hard, and solved it with exact and approximate mixed integer programming (MIP),
-he PWT is using the same objective function as the TTP, it's only has fixed tour.\cite{polyakovskiy2015packing}.
-In 2017 they found and introduce MIP-based lower bound(LB), upper bound (UB) and two exact approaches\cite{polyakovskiy2017packing}.
+he PWT is using the same objective function as the TTP, it's only has fixed tour~\cite{polyakovskiy2015packing}.
+In 2017 they found and introduce MIP-based lower bound(LB), upper bound (UB) and two exact approaches~\cite{polyakovskiy2017packing}.
 Furthermore, other variants of TTP introduced. The multiple travelling thieves problem (MTTP) introduced in 2016 allows multiple thieves to pack and collect items from different cities and not every cities need to be visited \cite{chand2016fast}.
 In 2018 The thief orienteering problem (ThOP) introduced where it focus on orienteering problem, the thief has fixed start and end points and a time limit, and chooses which cities to visit and which items to collect \cite{santos2018thief}.
-late in 2024 The chance-constrained TTP (CCTTP) introduced which has stochastic item weights, and its capacity constraint may be violated only with a small probability \cite{pathirage2024chance}.
-Finally, in 2026 The TTP with time window (TTPTW) introduced, TTPTW allows items to be collected only within given time windows \cite{angmalisang2026traveling}.
+late in 2024 The chance-constrained TTP (CCTTP) introduced which has stochastic item weights, and its capacity constraint may be violated only with a small probability~\cite{pathirage2024chance}.
+Finally, in 2026 The TTP with time window (TTPTW) introduced, TTPTW allows items to be collected only within given time windows~\cite{angmalisang2026traveling}.
 The Fig.~\ref{fig:ttp-timeline} shows a brief history for The Travelling Thief Problem TTP.
 
 \begin{figure}[htbp]
@@ -48,9 +48,9 @@ profits without exceeding the knapsack capacity as show in Eq.~\ref{eq:kp}.
 \end{equation}
 
 \subsection{The TTP1 Modeling}
-This thesis use TTP1 modeling and formulation of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive} on the benchmark described in~\ref{sec:Benchmark Instances}.
-In the original model of TTP introduced by Bonyadi et al \cite{bonyadi2013travelling} an item can be available in more than one city, while in the model of in the formulation of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive}, 
-which El Yafraniet al. describe as a simplified version that focuses on the interdependence \cite{yafrani2022fitness}, each item found in exactly one city and the first city holds no items.
+This thesis use TTP1 modeling and formulation of Polyakovskiy et al.\cite{polyakovskiy2014comprehensive} on the benchmark described in~\ref{sec:Benchmark Instances}.
+In the original model of TTP introduced by Bonyadi et al.\cite{bonyadi2013travelling} an item can be available in more than one city, while in the model of in the formulation of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive}, 
+which El Yafraniet al.\ describe as a simplified version that focuses on the interdependence~\cite{yafrani2022fitness}, each item found in exactly one city and the first city holds no items.
 
 \subsubsection{Instance}
 An instance has a set of cities $N=\{1,\dots,n\}$ with a distance $d_{ij}$ between every pair of cities $i,j \in N$. Every city $i$ except the first city holds a set of items $M_i=\{1,\dots,m_i\}$, item $k$ of city $i$, written $I_{ik}$, has a profit $p_{ik}$ and a weight $w_{ik}$. 
@@ -101,7 +101,7 @@ Our proposed algorithm (MMAILS) use exactly this objective function  and speed f
 
 \subsubsection{TTP Example and Properties}
 
-Fig.~\ref{fig:ttp_example}(a) shows the example instance of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive}, and Table~\ref{tab:ttp_example} compares three of its solutions.
+Fig.~\ref{fig:ttp_example}(a) shows the example instance of Polyakovskiy et al.\cite{polyakovskiy2014comprehensive}, and Table~\ref{tab:ttp_example} compares three of its solutions.
 Solution~B is the optimal solution reported by the authors $Z=50$, the authors evaluation of all 72 feasible solutions insure that it is the only one.
 Solution~C gives the same tour in the opposite direction with the same items.
 The items are now carried for a longer part of the tour, where by Eq.~\eqref{eq:speed} the thief moves get slowly Fig.~\ref{fig:ttp_example}(b), so $Z$ falls to 36.5. 
@@ -110,7 +110,7 @@ Solution~A get both the shortest tour witandh the best knapsack packing, collect
 
 \begin{table}[htbp]
 \centering
-\caption[Three solutions of the example]{Three solutions of the example instance of Polyakovskiy et al.~\cite{polyakovskiy2014comprehensive}
+\caption[Three solutions of the example]{Three solutions of the example instance of Polyakovskiy et al.\cite{polyakovskiy2014comprehensive}
 ($C=3$, $R=1$, $v_{\max}=1$, $v_{\min}=0.1$).}
 \label{tab:ttp_example}
 \renewcommand{\arraystretch}{1.2}
@@ -129,7 +129,7 @@ C: B in reverse                & $(1,3,4,2)$, $I_{32}, I_{33}$  & 21 & 80  & 43.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_ttp_example.pdf}
-  \caption {an example on the instance of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive}.}
+  \caption {an example on the instance of Polyakovskiy et al.\cite{polyakovskiy2014comprehensive}.}
   \label{fig:ttp_example}
 \end{figure}
 
@@ -140,7 +140,7 @@ Exact methods are limited to small instances Wu et al.\cite{wu2017exact} tested 
 \section{Benchmark Instances}
 \label{sec:Benchmark Instances}
 
-This thesis uses 60 instances of the benchmark library of Polyakovskiy et al. \cite{polyakovskiy2014comprehensive}.
+This thesis uses 60 instances of the benchmark library of Polyakovskiy et al.\cite{polyakovskiy2014comprehensive}.
 They are built from 20 TSP instances, from eil76 with 76 cities to pla33810 with 33,810 cities, and each is taken in three categories:
 \begin{itemize}
   \item \textbf{A}: one item per city, bounded strongly correlated items, capacity category 1 of 10 (a
@@ -151,8 +151,8 @@ They are built from 20 TSP instances, from eil76 with 76 cities to pla33810 with
 \end{itemize}
 
 
-The instances have 75 to 338,090 items and capacities from 5,780 to 153,960,049 (Table~\ref{tab:instances}) \cite{namazi2023solving}, these instances are used by all nine SOTA algorithms in the published results,
-used to Compare with our proposed algorithm (MMAILS) \cite{el2018efficiently,namazi2023solving,namazi2019cooperative,el2016population,zhang2021solving,nguyen2023simulated}
+The instances have 75 to 338,090 items and capacities from 5,780 to 153,960,049 (Table~\ref{tab:instances})~\cite{namazi2023solving}, these instances are used by all nine SOTA algorithms in the published results,
+used to Compare with our proposed algorithm (MMAILS)~\cite{el2018efficiently,namazi2023solving,namazi2019cooperative,el2016population,zhang2021solving,nguyen2023simulated}
 \begin{table}[H]
 \centering
 \caption[Total of 60 instances]{Total of 60 instances, 20 TSP instances for each categories A, B and C.}
@@ -197,15 +197,15 @@ This section will give examples of TTP applications from the real world.
     that's why the load should take into account when a rout is selected, In their model use bin packing sub-problem to assign consignments to bicycles while they use TSP for routing the bicycles, the combination of the two problems
     are the TTP, the authors describe their problem as similar to the TTP except that the bicycle leaves the depot fully loaded and becomes lighter, and therefore faster, at each delivery \cite{naumov2021identifying}.
     \item \textbf{Waste collection}: Sarkar and Rajendran describe the collection of waste in a city as a TTP problem, where the vehicle visit a waste bins to collect waste and must not exceed the capacity of the vehicle,
-    and the growing load affects the speed and fuel consumption of the vehicle, so the order in which the waste is collected matters \cite{sarkar2024travelling}.
+    and the growing load affects the speed and fuel consumption of the vehicle, so the order in which the waste is collected matters~\cite{sarkar2024travelling}.
     \item \textbf{Postal Collection}: In the same way Sarkar and Rajendran, mentioned postal collection is where a vehicle with a limited capacity has to collect parcels or shipments from costumers and transport it to a central depot, so needs to choose in which permutation to collect
-    items in a way to maximize the business model profit and minimizing the transportation cost since the weights of collected items affect the speed \cite{sarkar2024travelling}.
+    items in a way to maximize the business model profit and minimizing the transportation cost since the weights of collected items affect the speed~\cite{sarkar2024travelling}.
 \end{itemize}
 
-\section{Gurobi Modelling For TTP Problem}
+\section{Mixed-Integer Programming (MIP) Model of the TTP}
 \label{sec:gurobi}
-The exact method to solve TTP was and still rare. Wu et al. \cite{wu2017exact} proposed dynamic programming, branch and bound and constraint programming and solved instances with up to 20 cities.
-And Kapancioglu et al. recently proposed mixed-integer linear programming (MILP) formulations and an exact algorithm for the TTP \cite{kapancioglu2026formulations}.
+The exact method to solve TTP was and still rare. Wu et al.\cite{wu2017exact} proposed dynamic programming, branch and bound and constraint programming and solved instances with up to 20 cities.
+And Kapancioglu et al.\ recently proposed mixed-integer linear programming (MILP) formulations and an exact algorithm for the TTP~\cite{kapancioglu2026formulations}.
 This section will presents the mathematical modeling (MIP) that use to solve TTP with Gurobi solver.
 \subsection{Decision Variables}
 For every ordered pair of cities $(i,j)$ with $i \neq j$, the model has three variables, and each item has one:
@@ -271,7 +271,7 @@ The big-M constant $M_{ij} = d_{ij}/v_{\min}$, representing the maximum possible
 \end{itemize}
 \textbf{Setting and Instances}: Gurobi 13.0.3 with academic licence was used, the time budget was 600 sec per instances, and 600 instances with different sizes was used as in Table~\ref{tab:gurobi_instances}.
 
-\section{Hexaly Modelling For TTP Problem}
+\section{List-Based Model of the TTP}
 Hexaly Optimizer is a solver for optimisation models written in a non-linear and set-based modelling formalism, it explores the search space defined by the model for near optimal solutions to the given objective. 
 Its models can use list decisions, which represent ordered collections of distinct values, Boolean decisions, and non-linear operators such as division, square root, and rounding up. 
 This section presents the mathematical model used to solve the TTP with the Hexaly solver; unlike the Gurobi model in Section~\ref{sec:gurobi}, it requires no piecewise-linear approximation.
@@ -318,7 +318,7 @@ The model computes four expressions from the decision variables, exactly and wit
   \label{eq:hexaly_objective}
 \end{equation}
 
-\textbf{Constraints}: The model has two constraints as follos:
+\textbf{Constraints}: The model has two constraints as follows:
 \begin{itemize}
   \item \textbf{All Cities Visited}: the list should contain all the $n-1$ cities after city $1$, so the thief visits every city once and only once as in Eq.~\ref{eq:hexaly_count}
   \begin{equation}

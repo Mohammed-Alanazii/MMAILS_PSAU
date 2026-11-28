@@ -1,0 +1,178 @@
+\chapter{Literature Review}
+\label{ch:chapter_02}
+
+This chapter reviews the literature on the TTP. Section~\ref{sec:approaches} gives an overview of the approaches that have been used to solve the TTP from 2013 to 2026, grouped into eight families, and ends with a table that summarises them. 
+Section~\ref{sec:variants} describes the variants of the TTP and compares them in a table. 
+Section~\ref{sec:sota} describes the nine state-of-the-art algorithms that MMAILS is compared with in this thesis.
+
+\section{Solution Approaches (2013 to 2026)}
+\label{sec:approaches}
+In the past few years, many approaches have been proposed for the TTP. This section introduced them into seven families as show in Fig~\ref{fig:taxonomy}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_taxonomy.pdf}
+  \caption[The approaches families of TTP]{The seven families of solution approaches to the TTP reviewed in this section, with
+  examples of the methods in each family.}
+  \label{fig:taxonomy}
+\end{figure}
+Exact and approximation methods, constructive and greedy heuristics, single-solution metaheuristics, population-based metaheuristics, cooperative and coordination methods, hyper-heuristics, and learning-based methods. 
+Each family is described in turn, and Table~\ref{tab:approaches} summarises them at the end of the section. The nine algorithms that MMAILS is compared will describes them in detail Section~\ref{sec:sota}.
+
+ \section{Exact and Approximation Methods}
+The first exact method developed was targeting the PWT which is a variant of TTP with a fixed tour~\ref{sec:variants}.
+Polyakovskiy and Neumann~\cite{polyakovskiy2015packing} showed that the PWT is NP-hard, with and without the capacity constraint, and solved it with a pre-processing scheme and with exact and approximate mixed integer programming (MIP), the approximate MIP often gave near-optimal results in far less time.
+Neumann et al.~\cite{neumann2019fully} then gave an exact dynamic programming approach for the PWT and a fully polynomial time approximation scheme (FPTAS).
+Wu et al.~\cite{wu2017exact} proposed three exact method to solve the TTP, the algorithms based on dynamic programming(DP), branch \& bound(BnB) and constraint programming(CP). They solved instances with size range from 5 to 20 cities and compare these results the SOTA heuristics e.g. (MA2B).
+ Kapancioglu et al.\cite{kapancioglu2026formulations} proposed a new formulation based on mixed integer liner programming (MILP) and an exact algorithm, their formulation achieve new 15 optimal solution on benchmark instances with size up to 50 cities.
+Eube et al.~\cite{eube2026effective} studied the tour part of the TTP with a fixed packing knapsack as a weighted TSP, They gave an $O(n^2)$ dynamic programming(DP) algorithm for the path metric, which proved that the problem is NP-hard on a star metric, and gave approximation algorithms for the star and general metrics.
+
+\subsection{Constructive and Greedy Heuristics}
+The majority of algorithms based on constructive heuristics are usually try to solve the tour and followed by the packing plan. 
+Starting at 2014, Polyakovskiy et al proposed the Simple Heuristic (SH), that is give each item a score based on its profit minus the rent rate which helps to estimate what items to pack on the given tour. Moreover they tested a random local search (LS) and evolutionary algorithm~\cite{polyakovskiy2014comprehensive}.
+Faulkner et al.\ change how to scored each item by dividing its profit on its weight times its distance to the end of the tour, and built the heuristics named S1 to S5 and C1 to C6 they use Chained Lin-Kernighan (CLK) tours on this packing strategy , with or without further bit-flip and insertion operators, S5 simply repeats this until the time is end~\cite{faulkner2015approximate}.
+Gupta and Prakash proposed two greedy heuristics, named these two heuristics as G1 and G2, they use Lin-Kernighan (LK) to find the shortest tour, Then G1 pack the items by profit-to-weight ratio and G2 delays the packing of the items so that the thief will keep travels at full speed as long as possible, Both algorithm outperformed Simple Heuristic (SH)~\cite{gupta2015greedy}.
+Later on works have improved the scoring metric. Zhang et al.\ proposed an algorithm (RWS), which use a score that increases the of sn item's weight and picks the items in reverse order along the full tour~\cite{zhang2021solving}.
+Pathirage Don et al.\ proposed new greedy reward functions for the PWT, combined them in a hyper-heuristic framework, and adapted them to the chance-constrained PWT with stochastic weights~\cite{don2026greedy}.
+
+\subsection{Single-Solution Metaheuristics}
+The single-solution based meatheuristics has improved the TTP solution by using operators that performs movements on the tour permutation and packing plan which lead to get butter results.
+El-Yafrani and Ahiod CoSolver2B starts the initial tour by Lin-Kernighan (LK) and then use 2OPT operator to move the tour edges with bit-flip operator to change items on packing~\cite{el2015cosolver2b}.
+Additionally in 2017, El-Yafrani and Ahiod then combined the two neighborhood into one,JNB combines swaps of two adjacent cities with one-bit-flips, and J2B combines 2-OPT with one-bit-flips~\cite{el2017local}.
+Likewise, their algorithm used simulated annealing with hill climbing named (CS2SA)~\cite{el2016population}, While CS2SA* and CS2SA-R are another versions used steepest ascent hill climbing instead with simulated annealing~\cite{el2018efficiently}.
+Moreover, other methods and algorithms focus on the tour of the TTP.
+Nieto-Fuentes et al.\ added a guided local search (GLS) to the tour stage of the CoSolver framework, because the simple tour search of earlier methods depends strongly on the initial tour~\cite{nieto2018guided}.
+Araujo et al.\ combined a greedy randomised adaptive search procedure (GRASP) with a list-constrained variable neighborhood descent that runs on (GPU) instead (CPU)~\cite{araujo2018novel}.
+Maity and Das built the packing plan on a Chained Lin-Kernighan (CLK) tour with a new item score and improved it by bit-flips~\cite{maity2020efficient}.
+Ali et al.\ used the Lin-Kernighan heuristic for the tour after a random initial packing, and then applied a modified simulated annealing~\cite{ali2021novel}.
+Finally, SAVI combines simulated annealing with a vertex insertion move that is evaluated efficiently by dynamic programming~\cite{nguyen2023simulated}.
+
+\subsection{Population-Based Metaheuristics}
+Mei et al.\ proposed an algorithm (MATLS) that used memetic algorithm with two-stage local searc(LS) instead of one local search to reduce the complexity issues that local search fave for large instances~\cite{mei2014improving}.
+El-Yafrani and Ahiod proposed (MA2B), which a memetic algorithm uses three operators, 2OPT for the tour, bit-flip for the pack and MPX-based crossover operators~\cite{el2016population}.
+A number of evolutionary algorithms handle both the tour and the packing plan simultaneously.
+Lourenço et al.\ evolve both the tour and the packing plan together~\cite{lourencco2016evolutionary}.
+On the other hand, the Multi Component Genetic Algorithm (MCGA) of Vieira et al.\ use Chained Lin-Kernighan (CLK) for initial tour and evolves both components using crossover and mutation~\cite{vieira2017genetic}.
+Alharbi proposed a Genetic Algorithm with Tabu Search (GATS) in which all operators are applied to both components~\cite{alharbi2018hybrid}.
+Moeini et al.\ used a similar approach of a Genetic Algorithm combined with Local Search and Variable Neighbourhood Search~\cite{moeini2017hybrid}.
+Strzezek et al.\ proposed diverGene, a new population control operator to maintain diversity, and tested it on the KP, TSP and TTP~\cite{strzezek2015divergene}.
+Differential Evolution has also been extended to address the TTP using a different mapping from the real to the discrete space~\cite{ali2019novel}. 
+Recently, a more sophisticated repair and mapping mechanism that captures the interdependency between the two components was proposed to allow this method to evolve one component and set the other appropriately~\cite{ali2020differential}.
+Swarm intelligence has also been implemented, MAX-MIN Ant System was used by Wagner, with the focus shifted to better TTP tours instead of TSP tours, It outperformed the state of the art for instances with up to 250 cities and 2000 items~\cite{wagner2016stealing}.  
+Zouari et al.\ proposed three versions of ant colony algorithm centralized, dynamic and distributed \cite{zouari2019new}.
+Zhang et al. classify the items first and then use a greedy ant colony method to move the cities of these items at the end of the tour \cite{zhang2025two}. 
+Tran and Luong, on the other hand, build the initial tour using ant colony optimization and then use simulated annealing with restart to further optimize the tour and the packing plan \cite{tran2026integrating}.
+Alharbi used artificial bee colony algorithm to solve TTP problems in an interdependent way \cite{alharbi2018design}. 
+Furthermore, (FECOIMO) a five element cycle optimization algorithm with incorporated mutation operators, outperformed five other metaheuristics for 39 TTP instances \cite{xiang2024five}.
+
+\subsection{Cooperative, Decomposition and Coordination Methods}
+This family of approaches solves the two sub-problems separately with different components that communicate with each other.
+CoSolver is one such approach proposed by Bonyadi et al.\ and compares it with a heuristic method that first solves the tour and then solves the packing~\cite{bonyadi2014socially}.
+Mei et al.\ also came to the conclusion that the non-linearity of the objective function of the TTP prevents it from being divided into independent sub-problems, They compared a memetic algorithm that solves the TTP as a whole with cooperative co-evolution, where the two sub-problems are solved separately and information is exchanged with each other in each iteration, and found the former to outperform the latter~\cite{mei2016investigation}.  
+Przybylek et al.\ also proposed various other decomposition based methods to solve the TTP as a whole with respect to different hard constraints~\cite{przybylek2018decomposition}.
+Beham et al.\ focused on integrating sub-problem algorithms into a complete solver~\cite{beham2015optimization}.
+Karder et al.\ used a different approach based on optimization networks~\cite{karder2017solving}.
+Namazi et al.\ instead moved to a fully coordinated approach, Their solver CoCo extends 2-OPT to allow entire elements of the packing plan to change with the tour. In particular, if one or more segments of the tour are reversed, it is possible to replace less profitable items with more profitable items~\cite{namazi2019cooperative}.
+A similar idea is used in the profit-guided coordination heuristic (PGCH)~\cite{namazi2019profit}.
+Moreover, a new version of their work, currently presented in this thesis as CoCo+, they showed that simple, human designed, coordination heuristics together with local search, outperformed existing solvers on benchmark instances~\cite{namazi2023solving}.
+
+\subsection{Hyper-Heuristics}
+In Hyper-Heuristics the search operate and work on the heuristics rather on the solutions, simply it is focus on selecting one heuristics from a fixed set and apply it to the current solution.
+Mei et al.\ used genetic programming to evolve the gain and picking functions of the item-picking stage of a two-stage memetic algorithm~\cite{mei2015heuristic}.
+HSEDA uses an estimation of distribution algorithm with a surrogate model to select good combinations of predefined heuristics~\cite{martins2017hseda}.
+GPHS*, on the other hand, performs this selection online using genetic programming~\cite{el2018hyperheuristic}.
+Ali and Mohamedkhair applied four single-point selection hyper-heuristics~\cite{ali2020hyper}, while Rodriguez et al.\ proposed a sequence-based hyper-heuristic, an array of operators that either move to a new city or pick an item in the current city~\cite{rodriguez2023sequence}.
+
+\subsection{Learning-Based and LLM-Based Methods}
+Machine learning algorithms has been used to guide the TTP different method to find better solutions.
+Namazi et al.\ trained a model based on support vector regression (SVR) which help to filter out the tours are not good enough to produce good TTP solution~\cite{namazi2020surrogate}.
+Ni and Spector used symbolic regression to analysis the search space and learn the features of the near-optimal packing plan, which will be used as initial solution for genetic algorithm~\cite{ni2024leveraging}.
+Wu et al.\ proposed (ReinforceNS) which is multi-start neighborhood search guided by reinforcement learning (RL), Benchmarked on the same 60 instances as this thesis (76 to 33810 cities) and the same time budget(600 seconds), it outperformed some other algorithms e.g. S5 and MATLS~\cite{wu2024reinforcens}.
+For the TTP with a drone, Murjani and Sobhanan trained an attention-based deep reinforcement learning policy that builds an initial solution for a short simulated annealing run~\cite{murjani2026drive}.
+Large language models (LLMs) have also been used to help heuristics algorithms, (CoEvo-AHD) use an LLM model to co-evolve two populations of operators for both the rout and the item selection~\cite{llm2026cocoheuristic}.
+
+\subsection{Summary of Approaches}
+Table~\ref{tab:approaches} summarises the seven families, how the tour and the packing plan are interacting, and the largest instance and time per run reported in published papers.
+In most heuristic families, these works use instances with 33,810 cities or more and 10 minutes (600 s) per run, while the exact methods are limited to small instances.
+
+
+
+\section{Variants of the TTP}
+\label{sec:variants}
+This section reviews eight variants of the TTP: TTP1, which is studied in this thesis, the packing while travelling problem (PWT), TTP2, the multiple travelling thieves problem (MTTP), the dynamic TTP (DTTP), the thief orienteering problem (ThOP), the TTP with time windows (TTPTW) and the chance-constrained TTP (CCTTP).
+Table~\ref{tab:variants} summarize the main characteristics of the TTP variants.
+
+\subsection{Single-Objective TTP (TTP1)} 
+\label{sec:ttp1}
+TTP1 is the first model of Bonyadi et al.\ and has one objective which is to maximize the total value of the picked items minus the rent of the knapsack, which is paid per unit of travel time, the speed of the thief decreases as the weight of the knapsack increases~\cite{bonyadi2013travelling}.
+The variant studied in this thesis is TTP1 and its model is provided in Section~\ref{sec:Definitions}.
+The majority of works reviewed in this chapter discuss TTP1, in Section~\ref{sec:approaches} we consider their approaches to solve this problem, while in Section~\ref{sec:sota} we describe the nine most recent algorithms that MMAILS is compared against.
+The TTP1 also has been extended, Pathirage Don et al.\ explored multiple scenarios, and all agree that the weights of the items can differ, while maintaining the possibility of parallel processing of the same list using evolutionary multitasking with shared population which proved to be better over the classical methods when time budget is limited~\cite{pathirage2025evolutionary}.
+
+\subsection{Packing While Travelling (PWT)}
+\label{sec:pwt}
+A vehicle can be used in the PWT and is sent to all cities (in an order) and can pick up items on the way.
+The profit collected for each item is added together, but so is the transportation expense, which is dependent on the item's weight, and the goal is to maximize the overall profit gained from the items collected~\cite{polyakovskiy2017packing}.
+The PWT is therefore the packing part of the TTP when the tour is fixed.
+Polyakovskiy and Neumann were the first to propose a pre-processing scheme which removes items before search, lower bounds based on MIP with piecewise linear approximation and two exact approaches, MIP with linearization technique and branch-and-bound approach~\cite{polyakovskiy2017packing}.
+Their approximate MIP often gave near-optimal results in far less time than the exact MIP~\cite{polyakovskiy2015packing}.
+Wu et al.\ investigated the unconstrained PWT (which is NP-hard even without the capacity constraint) and analyzed how the number of items that the pre-processing scheme removes varies with the renting rate $R$, they also constructed instances where a simple (1+1) evolutionary algorithm does not yield an optimal solution~\cite{wu2016impact}.
+Neumann et al.\ provided an exact algorithm called dynamic programming (DP) with pseudo-polynomial time complexity to take into account the order at which the items are encountered along the route~\cite{neumann2019fully}.
+Pathirage Don et al.\ studied greedy packing for the PWT, they introduced new reward functions, which set the order in which items are considered, combined them in a hyper-heuristic framework, and adapted them to the PWT with stochastic weights, reward functions based on the benefit-to-weight ratio improved the packing in all the constraint settings they tested~\cite{don2026greedy}.
+
+
+\subsection{Bi-Objective TTP (TTP2)}
+\label{sec:ttp2}
+
+TTP2 is the second model of Bonyadi et al.\ and has two objectives: to maximize the total value of the picked items and to minimize the travel time, As in TTP1 the speed is related to weight and the value of the picked items decreases with time~\cite{bonyadi2013travelling}.
+Kumari and Srivastava studied this model, in which the profit of an item decreases by a dropping rate that depends on how long it is in the knapsack, and stated that it had not been studied before; they used NSGA-II with three construction heuristics and problem-specific crossover and mutation operators on 20 benchmark instances~\cite{kumari2023nsgaii}.
+Most of the other works in this group use the bi-objective formulation of Blank et al., in which the travel time is minimized and the total profit of the collected items is maximized, and the profit of an item does not drop with time~\cite{blank2017solving}. This formulation, called BI-TTP, was used in two competitions, at EMO-2019 and GECCO-2019~\cite{chagas2021non,chagas2022weighted}.
+Methods proposed for BI-TTP include deterministic reference methods~\cite{blank2017solving},
+population-based algorithms~\cite{chagas2021non,laszczyk2019specialized,santana2020dynamic,myszkowski2021diversity,xiang2024multi},
+variable neighbourhood search~\cite{kumari2020variable},
+ant colony optimization~\cite{yang2021moea},
+a weighted-sum method~\cite{chagas2022weighted},
+direct comparisons of algorithms~\cite{erdougdu2022comparing,garbaruk2022comparative},
+reinforcement learning~\cite{santiyuda2024solving} and quantum annealing~\cite{viet2026advanced}. 
+
+\subsection{Multiple Travelling Thieves Problem (MTTP)}
+\label{sec:mttp}
+
+The MTTP is proposed by Chand and Wagner as a relaxed version of the TTP.
+Several thieves start and end at the first city and maximize their collective profit.
+Not every city has to be visited, several thieves can visit the same city but each item can only be taken by one of the thieves.
+The thieves share one knapsack capacity instead of having a capacity each.
+Chand and Wagner suggested efficient heuristics for MTTP and noticed that including thieves can boost the objective significantly but not beyond bounds~\cite{chand2016fast}.
+
+
+\subsection{Dynamic TTP (DTTP)}
+\label{sec:dttp}
+In the DTTP, the instance changes while it is being solved.
+Sachdeva et al. set benchmark scenarios for TTP1, where the items or the cities become available or unavailable, In their analysis of 72 scenarios and seven algorithms, it varied based on the scenario, the size of the change and the algorithms if it was better to restart the optimisation from scratch or to keep going from the previous solutions~\cite{sachdeva2020dynamic}.
+Herring et al.\ studied a dynamic bi-objective TTP in which the city locations, the item availability and the item values change, and compared ways to seed the population after a change: with solutions from solvers, greedily and randomly. Random seeding brought little benefit when the optimal solutions of the TSP and KP components could be used~\cite{herring2020dynamic}.
+
+\subsection{Thief Orienteering Problem (ThOP)}
+\label{sec:thop}
+
+The ThOP combines the orienteering problem with the knapsack problem.
+The thief has fixed start and end points, a knapsack with a capacity and a time limit while there is time, the thief visits cities and collects items, and the aim is to maximize the profit of the knapsack.
+The speed decreases linearly with the weight in the knapsack, as in the TTP, but the objective is the total profit of the collected items only, with no rent for the travel time, and the thief does not have to visit every city~\cite{santos2018thief}.
+Methods proposed for the ThOP include iterated local search and a biased random-key genetic algorithm~\cite{santos2018thief},
+a genetic algorithm~\cite{faeda2020genetic},
+ant colony optimization~\cite{chagas2020ants,chagas2022efficiently,huynh2023self} 
+and approximation schemes for special cases of the problem~\cite{bloch2023polynomial,bloch2024thief,bloch2025algorithms}.
+
+\subsection{TTP with Time Windows (TTPTW)}
+\label{sec:ttptw}
+In the TTPTW, each city $i$ has a time window $(L_i, U_i)$, The sum of times the thief needs to reach the city before $U_i$ must not exceed $U_i$, if the thief arrives before $L_i$ to the city, it has to wait and the waiting increase the travel time and the rent rate.
+Angmalisang and Neumann built benchmark instances from existing TTP instances with time windows of different tightness, adapted existing methods for the TTP and for the TSP with time windows, and proposed a set of evolutionary algorithms, the dual search evolutionary algorithm (DSEA), with a new tour initialisation, modified operators and repair procedures for the packing plan~\cite{angmalisang2026traveling}.
+
+\subsection{Chance-Constrained TTP (CCTTP)}
+\label{sec:ccttp}
+In the CCTTP, the item weights are stochastic, and a solution must satisfy the knapsack constraint with a probability of at least $\alpha$, a confidence level chosen by the user with $\alpha \geq 0.9$; the aim is to maximise the expected benefit~\cite{pathirage2024chance}.
+Pathirage Don et al.\ estimated this probability in two ways, with surrogate bounds based on Chebyshev's inequality and the Hoeffding bound, and with random samples, and used both inside high-performing algorithms for the deterministic TTP~\cite{pathirage2024chance}.
+They later represented the stochastic instance by a small number of weighted scenarios, each a TTP instance with slightly different item weights and a probability of occurrence~\cite{don2025weighted}.
+
+
+
+\section{State-of-the-Art Algorithms}
+\label{sec:sota}
