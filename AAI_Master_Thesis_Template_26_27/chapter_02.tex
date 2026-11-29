@@ -31,12 +31,11 @@ The majority of algorithms based on constructive heuristics are usually try to s
 Starting at 2014, Polyakovskiy et al proposed the Simple Heuristic (SH), that is give each item a score based on its profit minus the rent rate which helps to estimate what items to pack on the given tour. Moreover they tested a random local search (LS) and evolutionary algorithm~\cite{polyakovskiy2014comprehensive}.
 Faulkner et al.\ change how to scored each item by dividing its profit on its weight times its distance to the end of the tour, and built the heuristics named S1 to S5 and C1 to C6 they use Chained Lin-Kernighan (CLK) tours on this packing strategy , with or without further bit-flip and insertion operators, S5 simply repeats this until the time is end~\cite{faulkner2015approximate}.
 Gupta and Prakash proposed two greedy heuristics, named these two heuristics as G1 and G2, they use Lin-Kernighan (LK) to find the shortest tour, Then G1 pack the items by profit-to-weight ratio and G2 delays the packing of the items so that the thief will keep travels at full speed as long as possible, Both algorithm outperformed Simple Heuristic (SH)~\cite{gupta2015greedy}.
-Later on works have improved the scoring metric. Zhang et al.\ proposed an algorithm (RWS), which use a score that increases the of sn item's weight and picks the items in reverse order along the full tour~\cite{zhang2021solving}.
 Pathirage Don et al.\ proposed new greedy reward functions for the PWT, combined them in a hyper-heuristic framework, and adapted them to the chance-constrained PWT with stochastic weights~\cite{don2026greedy}.
 
 \subsection{Single-Solution Metaheuristics}
 The single-solution based meatheuristics has improved the TTP solution by using operators that performs movements on the tour permutation and packing plan which lead to get butter results.
-El-Yafrani and Ahiod CoSolver2B starts the initial tour by Lin-Kernighan (LK) and then use 2OPT operator to move the tour edges with bit-flip operator to change items on packing~\cite{el2015cosolver2b}.
+El-Yafrani and Ahiod CoSolver2B starts the initial tour by Lin-Kernighan (LK) and then use 2-opt operator to move the tour edges with bit-flip operator to change items on packing~\cite{el2015cosolver2b}.
 Additionally in 2017, El-Yafrani and Ahiod then combined the two neighborhood into one,JNB combines swaps of two adjacent cities with one-bit-flips, and J2B combines 2-OPT with one-bit-flips~\cite{el2017local}.
 Likewise, their algorithm used simulated annealing with hill climbing named (CS2SA)~\cite{el2016population}, While CS2SA* and CS2SA-R are another versions used steepest ascent hill climbing instead with simulated annealing~\cite{el2018efficiently}.
 Moreover, other methods and algorithms focus on the tour of the TTP.
@@ -44,11 +43,12 @@ Nieto-Fuentes et al.\ added a guided local search (GLS) to the tour stage of the
 Araujo et al.\ combined a greedy randomised adaptive search procedure (GRASP) with a list-constrained variable neighborhood descent that runs on (GPU) instead (CPU)~\cite{araujo2018novel}.
 Maity and Das built the packing plan on a Chained Lin-Kernighan (CLK) tour with a new item score and improved it by bit-flips~\cite{maity2020efficient}.
 Ali et al.\ used the Lin-Kernighan heuristic for the tour after a random initial packing, and then applied a modified simulated annealing~\cite{ali2021novel}.
+Later on Zhang et al.\ proposed an algorithm (RWS), which use a score that increases the of sn item's weight and picks the items in reverse order along the full tour~\cite{zhang2021solving}.
 Finally, SAVI combines simulated annealing with a vertex insertion move that is evaluated efficiently by dynamic programming~\cite{nguyen2023simulated}.
 
 \subsection{Population-Based Metaheuristics}
 Mei et al.\ proposed an algorithm (MATLS) that used memetic algorithm with two-stage local searc(LS) instead of one local search to reduce the complexity issues that local search fave for large instances~\cite{mei2014improving}.
-El-Yafrani and Ahiod proposed (MA2B), which a memetic algorithm uses three operators, 2OPT for the tour, bit-flip for the pack and MPX-based crossover operators~\cite{el2016population}.
+El-Yafrani and Ahiod proposed (MA2B), which a memetic algorithm uses three operators, 2-opt for the tour, bit-flip for the pack and MPX-based crossover operators~\cite{el2016population}.
 A number of evolutionary algorithms handle both the tour and the packing plan simultaneously.
 Lourenço et al.\ evolve both the tour and the packing plan together~\cite{lourencco2016evolutionary}.
 On the other hand, the Multi Component Genetic Algorithm (MCGA) of Vieira et al.\ use Chained Lin-Kernighan (CLK) for initial tour and evolves both components using crossover and mutation~\cite{vieira2017genetic}.
@@ -176,3 +176,92 @@ They later represented the stochastic instance by a small number of weighted sce
 
 \section{State-of-the-Art Algorithms}
 \label{sec:sota}
+This sections describes the state-of-the-art alghortihms that MMAILS compared against it. all algorthims including MMAILS is solving TTP1, with time limit of 600 seconds~\cite{mei2014improving,faulkner2015approximate,el2016population,el2018efficiently,namazi2019cooperative,zhang2021solving,nguyen2023simulated,namazi2023solving}.
+Table~\ref{tab:sota} summarises the nine algorithms.
+
+\begin{table}[htbp]
+\centering
+\caption{The nine state-of-the-art algorithms.}
+\label{tab:sota}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Algorithm & Year & Family & Tour search & Packing search \\
+\midrule
+MATLS & 2014 & Population & Crossover, 2-opt & Insertion, bit-flip \\
+S5 & 2015 & Constructive & Restarted Lin-Kernighan & Greedy score \\
+CS2SA & 2016 & Single-solution & 2-opt & Annealing \\
+MA2B & 2016 & Population & Crossover, 2-opt & Bit-flip \\
+CS2SA* & 2018 & Single-solution & 2-opt & Annealing \\
+CoCo & 2019 & Coordination & PGCH & Boundary bit-flip \\
+RWS & 2021 & Single-solution & 2-opt & Greedy, annealing \\
+SAVI & 2023 & Single-solution & 2-opt, insertion & Annealing, bit-flip \\
+CoCo+ & 2023 & Coordination & PGCH or LGCH & Marginal bit-flip \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{MATLS (2014)}
+\label{sec:matls}
+Mei et al.~\cite{mei2014improving} proposed an MATLS, which is a memetic algorithm with two-stage local search to solve large instances of TTP1, the initial population are 30 solutions, 20 of them are using minimum spanning tree heuristics and other 10 are using CLK, with packing plans built by an insertion heuristic.
+In each generation a crossover combines two random parents tours to produce new improved tour, then a packing plan built for this tour and improved by flipping the picked items, while the offspring replaces the worst solution.
+The two parts are treated one after the other, the tour search is run on an empty knapsack and only shortens the tour, and the packing search then estimates the extra travel time that each item causes on that tour.
+to make the search fast enough for the large instances, MATLS use Incremental evaluation and delaunay triangulation candidate set, while 2-opt is the tour operator.
+
+\subsection{S5 (2015)}
+\label{sec:s5}
+In 2015 Faulkner et al.~\cite{faulkner2015approximate} compared several heuristics algorithms, and only one algorithm (S5) was clearly the best of all.
+S5 build an initial tour by CLK and pack it greedily, picks items in decreasing order of the score $p^{\alpha}/(w^{\alpha}d)$, where $p$ and $w$ are the profit and weight of an item and $d$ is the distance from its city to the end of the tour.
+PackIterative is a movement iteratively repack for several values of $\alpha$ and keep the best one, Where the tour is not changed after it is built, But the packing takes it into account through the distance in the score and through the TTP objective, Which is evaluated during packing.
+
+\subsection{CS2SA (2016)}
+\label{sec:cs2sa}
+El-Yafrani and Ahiod~\cite{el2016population} proposed CS2SA algorithm to solve TTP1, it's single-solution based heuristics that follows the CoSolver decomposition framework.
+The initial solution is CLK for the tour and greedy packing plan, then it use 2-opt movement with Delaunay neighbours to improve the tour, while use simulated annealing and bit-flips movement to improve the packing plan, the tour and pack are search interchangeably.
+
+
+\subsection{MA2B (2016)}
+\label{sec:ma2b}
+MA2B is the second algorithm of El-Yafrani and Ahiod paper~\cite{el2016population}, it's population based heuristics mainly use memetic algorithm with a population of 40 solutions of which 75\% in each generation.
+The initial solution is random tour improved with limited number of Lin-Kernighan (LK) iterations, and greedy packing plan.
+Parents are chosen by tournament selection and combined by the maximal preservative crossover, each item keeps the state it had in the parent from which its city is inherited, which links the two parts.
+The offspring is improved by 2-opt movement for the tour and then by bit-flips on the packing plan.
+
+\subsection{CS2SA* (2018)}
+\label{sec:cs2sa-star}
+In 2018 El-Yafrani and Ahiod~\cite{el2018efficiently} back to present CS2SA in detail and tuned its parameters which gave CS2SA*.
+The new version starting from CLK tour and an insertion heuristic followed by bit-flips packing plan.
+The tour improve by steepest-ascent 2-opt hill climbing while packing plan by simulated annealing, until no improvements found.
+The number of simulated annealing iterations depends on the the number of items.
+
+
+\subsection{CoCo (2019)}
+\label{sec:coco}
+Namazi et al.~\cite{namazi2019cooperative} argued that solving the tour and the packing plan separately will give a poor TTP solution, Because a 2-opt move without packing change can be rejected even if the new tour is promised.
+They suggest a new cooperative coordination solver (CoCo) use a profit-guided coordination heuristic (PGCH), this helps when a tour segment is reversed, less profitable items collected early in the segment are dropped and equally or more profitable items later in it are picked.
+The packing plan improves using boundary bit-flips on only boundary items, which are the items has the lowest profit-to-weight-ratio among those collected up to their city, and the items with the highest profit-to-weight-ratio among those not collected to the end of the tour.
+CoCo make an initial solution using CLK for the tour and packing plans built by PackIterative and Insertion, and restarts until the time limit.
+
+\subsection{RWS (2021)}
+\label{sec:rws}
+Zhang et al.~\cite{zhang2021solving} proposed RWS algorithm to solve TTP1, the algorithms based on item selection weight and reverse-order allocation.
+each item score using this scoring metrics $p/(w^{\alpha}d)$, where $p$ is its profit, $w$ its weight and $d$ the distance from its city to the end of the tour, $\alpha = 1.5$ strengthens the effect of the weight.
+To build the first packing plan, RWS goes through the cities from the last one in the tour back to the second and picks the items whose score is above a threshold.
+The threshold set based on the average and the maximum score, also it depends on the instances category, then insertions heuristics finish the packing plan.
+After that, the tour which is improved using 2-opt movement with Delaunay neighborhood, while picking is improved by simulated annealing.
+The search process keep restart from new new Lin-Kernighan (LK) tours until the time limit.
+
+\subsection{SAVI (2023)}
+\label{sec:savi}
+Nguyen et al.~\cite{nguyen2023simulated} proposed an algorithm named SAVI (Simulated Annealing with Vertex Insertion).
+This algorithm introduce a tour movement that is remove a city from its current position and inserts it as its best position, using dynamic programming to evaluate all position in in $O(n)$ time instead of $O(n^{2})$.
+The initial solution start from CLK tour and insertion heuristic with bit-flips, Then it use 2-opt movement, simulated annealing with vertex insertion and simulated annealing with bit-flips, keep iterating until no improvements found.
+
+\subsection{CoCo+ (2023)}
+\label{sec:cocoplus}
+In a later paper, which extend their initial work on PGCH~\cite{namazi2019profit}, Namazi et al.\ introduced further coordination strategies to PGCH~\cite{namazi2023solving}.
+The first strategy is a learned coordination heuristic, which is a neural network trained on each instance within the search time limit to predict which item to collect when a segment is reversed, the network training consume about 4 min of the total time.
+The second strategy is a bit-flip procedure based on the  marginal improvement of each variable was proposed.
+These strategies results in two algorithms, CoCoP using PGCH and CoCoL using learning.
+Both algorithms achieves new best known solutions (BKS), But in general CoCoP is performing better than CoCoL.
