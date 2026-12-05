@@ -138,7 +138,7 @@ The example shows why the TTP is hard. Its objective, Eq.\eqref{eq:objective}, c
 Exact methods are limited to small instances Wu et al.\cite{wu2017exact} tested it on instances with only 5 to 20 cities.
 
 \section{Benchmark Instances}
-\label{sec:Benchmark Instances}
+\label{sec:Benchmark_Instances}
 
 This thesis uses 60 instances of the benchmark library of Polyakovskiy et al.\cite{polyakovskiy2014comprehensive}.
 They are built from 20 TSP instances, from eil76 with 76 cities to pla33810 with 33,810 cities, and each is taken in three categories:
@@ -272,6 +272,7 @@ The big-M constant $M_{ij} = d_{ij}/v_{\min}$, representing the maximum possible
 \textbf{Setting and Instances}: Gurobi 13.0.3 with academic licence was used, the time budget was 600 sec per instances, and 600 instances with different sizes was used as in Table~\ref{tab:gurobi_instances}.
 
 \section{List-Based Model of the TTP}
+\label{sec:hexaly}
 Hexaly Optimizer is a solver for optimisation models written in a non-linear and set-based modelling formalism, it explores the search space defined by the model for near optimal solutions to the given objective. 
 Its models can use list decisions, which represent ordered collections of distinct values, Boolean decisions, and non-linear operators such as division, square root, and rounding up. 
 This section presents the mathematical model used to solve the TTP with the Hexaly solver; unlike the Gurobi model in Section~\ref{sec:gurobi}, it requires no piecewise-linear approximation.
