@@ -23,6 +23,9 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{xcolor}
+% Comments in the pseudocode in green
+\colorlet{algcomment}{green!45!black}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\textcolor{algcomment}{$\triangleright$ #1}}
 \usepackage{etoolbox}
 
 \usepackage[

@@ -1,0 +1,13 @@
+# latexmkrc -- read by latexmk (and by VS Code LaTeX Workshop) in this folder.
+# Builds slides.pdf next to slides.tex and keeps the auxiliary files in a
+# temporary folder (Google Drive sync can corrupt files read right after
+# being written).
+
+@default_files = ('slides.tex');
+$pdf_mode      = 1;
+$pdflatex      = 'pdflatex -synctex=1 %O %S';
+$aux_dir       = ($ENV{TMPDIR} // '/tmp') . '/mmails_slides_build';
+$out_dir       = '.';
+
+# VS Code passes -auxdir=<this folder>. Drop it so the temporary folder is kept.
+@ARGV = grep { !/^--?(aux-directory|auxdir)=/ } @ARGV;

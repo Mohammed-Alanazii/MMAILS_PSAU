@@ -1,0 +1,831 @@
+% =====================================================================
+% slides.tex -- defence presentation (draft), at most 20 minutes
+%
+% Compile with latexmk in this folder -> slides.pdf (see README.md).
+% Theme: beamerthemepsau.sty in this folder.
+% Figures are copies in ./figures. The bibliography and the title come
+% from ../thesis. The time in the comment above each frame is
+% a guide for a talk of about 18 minutes plus 2 minutes of margin.
+% Gold boxes (\mm{...}) mark the values and the contributions of MMAILS.
+% =====================================================================
+
+\documentclass[aspectratio=169,10pt,xcolor=table]{beamer}
+
+\usetheme{psau}
+\usepackage{amsmath, amssymb}
+\usepackage[backend=biber, style=authoryear, natbib=true, maxcitenames=2,
+            bibencoding=utf8, texencoding=ascii]{biblatex}
+\addbibresource{../thesis/bibliography/references.bib}
+\renewcommand*{\bibfont}{\scriptsize}
+\graphicspath{{figures/}}
+
+\input{../thesis/config/metadata}
+
+\title{\thesistitle}
+\subtitle{\thesisdegree\ \textendash\ Master Research Project defence}
+\author{\studentone\\ \studenttwo}
+\institute{Supervisor \thesissupervisor\\ \thesisdepartment, \thesiscollege\\ \thesisuniversity}
+\date{December 15, 2026}
+\renewcommand{\titlelogo}{\includegraphics[height=1.5cm]{branding/psau_logo.png}}
+\renewcommand{\shortauthors}{M.\ Al-Anazi and A.\ Al-Mudaifer}
+\renewcommand{\shorttitle}{MMAILS for the Traveling Thief Problem}
+
+% Gold highlight for the values and contributions of MMAILS
+\newcommand{\mm}[1]{\tikz[baseline=(x.base)]\node[fill=psaugold!35, rounded corners=2pt,
+  inner xsep=2.5pt, inner ysep=1.5pt, font=\bfseries] (x) {\strut #1};}
+\colorlet{mmrow}{psaugold!25}
+
+% Shared TikZ styles
+\tikzset{
+  box/.style  = {draw=psaunavy, fill=white, rounded corners=3pt, align=center,
+                 font=\scriptsize, inner sep=4pt, blur shadow={shadow blur steps=5}},
+  gbox/.style = {box, draw=psaugold, fill=psaugold!15},
+  tbox/.style = {box, draw=psauteal, fill=psauteal!10},
+  nbox/.style = {box, fill=psaunavy, text=white, font=\scriptsize\bfseries},
+  arr/.style  = {-{Stealth[length=2.2mm]}, thick, psaunavy},
+  lab/.style  = {font=\tiny, text=psaugray, align=center},
+  city/.style = {circle, draw=psaunavy, fill=white, thick, minimum size=6mm, inner sep=0,
+                 font=\scriptsize\bfseries},
+  item/.style = {rectangle, rounded corners=1pt, draw=psaugold!70!black, fill=psaugold!40,
+                 minimum size=2.4mm, inner sep=0},
+}
+
+\begin{document}
+
+% ------------------------------------------------------------------ 0:00
+\begin{frame}[plain, noframenumbering]
+  \titlepage
+\end{frame}
+
+% ------------------------------------------------------------------ 0:30
+\begin{frame}{Outline}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \tableofcontents
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{keynote}
+        \textbf{In one sentence.} We propose \mm{MMAILS}, a multi-start adaptive iterated local
+        search for the traveling thief problem, and compare it with nine state-of-the-art
+        algorithms on 60 benchmark instances.
+      \end{keynote}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{The Traveling Thief Problem}
+
+% ------------------------------------------------------------------ 1:00
+\begin{frame}{Why this problem? Route and load depend on each other}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item A delivery vehicle chooses \alert{what to carry} and \alert{where to go}
+        \item A heavier vehicle is slower, so the load changes the cost of the route
+        \begin{itemize}
+          \item last mile delivery with cargo bicycles \citep{naumov2021identifying}
+          \item waste and postal collection \citep{sarkar2024travelling}
+        \end{itemize}
+        \item Most benchmarks test one component at a time \citep{bonyadi2019evolutionary}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{cardbox}
+        \centering
+        \begin{tikzpicture}
+          \node[tbox, minimum width=2.3cm, minimum height=1.3cm, font=\small] (r) {\textbf{Route}\\ which order?};
+          \node[gbox, minimum width=2.3cm, minimum height=1.3cm, font=\small, right=0.9cm of r] (l) {\textbf{Load}\\ which items?};
+          \draw[arr, bend left=40] (r.north) to node[above, font=\scriptsize, text=psaugray]{how long each item is carried} (l.north);
+          \draw[arr, bend left=40] (l.south) to node[below, font=\scriptsize, text=psaugray]{speed on each road} (r.south);
+        \end{tikzpicture}
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 1:45
+\begin{frame}{The traveling thief, told as a story}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \small
+      \begin{enumerate}
+        \item A thief leaves the home city, visits \alert{every city once} and comes back
+        \item Each city has items, each with a \alert{value} and a \alert{weight}
+        \item The knapsack has a \alert{weight limit}
+        \item The knapsack is rented, so the thief pays a \alert{rent per hour} of travel
+        \item The heavier the knapsack, the \alert{slower} the thief walks
+      \end{enumerate}
+      \begin{keynote}
+        \textbf{Goal.} Choose the order of the cities and the items to take so that
+        \emph{value of the items $-$ rent paid} is as large as possible.
+      \end{keynote}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{cardbox}
+        \centering
+        \begin{tikzpicture}[scale=0.95]
+          \node[city, fill=psaunavy, text=white] (h) at (0,0) {H};
+          \node[city] (a) at (1.6,1.5) {1};
+          \node[city] (b) at (3.6,1.6) {2};
+          \node[city] (c) at (4.3,-0.2) {3};
+          \node[city] (d) at (2.2,-1.1) {4};
+          \draw[arr] (h) -- (a); \draw[arr] (a) -- (b); \draw[arr] (b) -- (c);
+          \draw[arr] (c) -- (d); \draw[arr] (d) -- (h);
+          \node[item] at (1.95,1.95) {}; \node[item] at (2.25,1.95) {};
+          \node[item, minimum size=3.6mm] at (3.95,2.1) {};
+          \node[item] at (4.75,0.15) {}; \node[item] at (4.75,-0.55) {}; \node[item] at (5.05,-0.2) {};
+          \node[item, minimum size=3.2mm] at (2.6,-1.5) {};
+          \node[lab, anchor=west] at (0.05,-0.55) {home};
+          % knapsack and speed gauge
+          \begin{scope}[shift={(0.3,-2.6)}]
+            \fill[psaugray!30, rounded corners=1pt] (0,0) rectangle (3.2,0.25);
+            \fill[psaugold, rounded corners=1pt] (0,0) rectangle (2.1,0.25);
+            \node[lab, anchor=south west] at (0,0.27) {load in the knapsack};
+            \fill[psaugray!30, rounded corners=1pt] (0,-0.65) rectangle (3.2,-0.4);
+            \fill[psauteal, rounded corners=1pt] (0,-0.65) rectangle (1.3,-0.4);
+            \node[lab, anchor=north west] at (0,-0.67) {speed of the thief};
+            \node[font=\scriptsize\bfseries, text=bad, anchor=west, align=left] at (3.3,-0.2) {more load,\\[-2pt] less speed};
+          \end{scope}
+        \end{tikzpicture}
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 2:45
+\begin{frame}{Two famous puzzles hidden inside}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{Traveling salesman problem (TSP)}
+        \begin{minipage}[c]{0.4\linewidth}\centering
+          \begin{tikzpicture}[scale=0.42]
+            \foreach \i/\x/\y in {1/0/0, 2/1.5/1.2, 3/3.4/1.0, 4/4.3/-0.4, 5/2.6/-1.3, 6/0.9/-1.1}
+              \node[city, minimum size=3mm] (t\i) at (\x,\y) {};
+            \draw[thick, psauteal] (t1)--(t2)--(t3)--(t4)--(t5)--(t6)--(t1);
+          \end{tikzpicture}
+        \end{minipage}\hfill
+        \begin{minipage}[c]{0.56\linewidth}\raggedright
+          Find the \textbf{shortest round trip} through all the cities.
+        \end{minipage}\\[4pt]
+        With 76 cities there are already $75!/2 \approx 10^{109}$ possible trips.
+      \end{infocard}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{Knapsack problem (KP)}
+        \begin{minipage}[c]{0.4\linewidth}\centering
+          \begin{tikzpicture}[scale=0.42]
+            \tikzset{it/.style={draw=psaugold!70!black, fill=psaugold!40, rounded corners=1pt}}
+            \draw[thick, psaunavy, rounded corners=3pt] (0,0) rectangle (2.4,2.4);
+            \draw[it] (0.15,0.15) rectangle (1.25,0.75);
+            \draw[it] (1.4,0.15) rectangle (2.25,1.25);
+            \draw[it] (0.15,0.9) rectangle (1.25,1.4);
+            \draw[it, fill=white] (3.0,1.3) rectangle (3.9,2.0);
+            \draw[it, fill=white] (3.1,0.2) rectangle (3.8,0.9);
+            \node[font=\tiny, text=psaugray] at (3.45,-0.3) {left out};
+          \end{tikzpicture}
+        \end{minipage}\hfill
+        \begin{minipage}[c]{0.56\linewidth}\raggedright
+          Choose the items of \textbf{highest total value} that fit in the knapsack.
+        \end{minipage}\\[4pt]
+        Each item is taken or not, so $m$ items give $2^m$ choices.
+      \end{infocard}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{keynote}
+    The thief must solve \textbf{both at once}. On the smallest benchmark instance (eil76, 75 items),
+    there are about $10^{132}$ combinations of a trip and a set of items.
+  \end{keynote}
+\end{frame}
+
+% ------------------------------------------------------------------ 3:30
+\begin{frame}{Why not solve the two puzzles one after the other?}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \begin{cardbox}
+        \centering
+        \begin{tikzpicture}[x=1.05cm]
+          \foreach \i in {0,...,5} \node[city, minimum size=5mm, font=\tiny] (p\i) at (\i,0) {\ifnum\i=0 H\else\i\fi};
+          \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,4} \draw[arr] (p\i) -- (p\j);
+          \node[item, minimum size=3.4mm, fill=bad!40, draw=bad] at (1,0.55) {};
+          \node[item, minimum size=3.4mm, fill=good!40, draw=good] at (4,0.55) {};
+          \draw[very thick, bad] (1,-0.5) -- (5,-0.5);
+          \node[font=\tiny, text=bad, anchor=north] at (3,-0.55) {taken in city 1: carried over 4 roads};
+          \draw[very thick, good] (4,-1.15) -- (5,-1.15);
+          \node[font=\tiny, text=good, anchor=north] at (3,-1.2) {taken in city 4: carried over 1 road};
+        \end{tikzpicture}
+      \end{cardbox}
+      \small
+      \begin{itemize}
+        \item The order of the cities decides \alert{how long} each item is carried
+        \item An item worth taking late can cause a loss if taken early
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{infocard}{Example of \citet{bonyadi2013travelling}}
+        4 cities and 5 items\\[2pt]
+        Shortest trip $+$ most valuable items\\ $\Rightarrow$ objective \negv{\textbf{$-30$}}\\[2pt]
+        Best solution of the whole problem\\ $\Rightarrow$ objective \pos{\textbf{50}}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+  \vspace{0.1em}
+  \begin{keynote}
+    The route and the items must be chosen \textbf{together}. This is the
+    \alert{traveling thief problem (TTP)} \citep{bonyadi2013travelling}.
+  \end{keynote}
+\end{frame}
+
+% ------------------------------------------------------------------ 4:15
+\begin{frame}{TTP1, the same story in mathematics}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{cardbox}
+        \footnotesize
+        \begin{tabular}{@{}l@{\quad}p{0.72\linewidth}@{}}
+          tour $\Pi$ & order of the $n$ cities, starting at city 1 \\
+          plan $P$ & $y_{ik}=1$ if item $k$ of city $i$ is taken \\
+          $p_{ik}$, $w_{ik}$ & value and weight of an item \\
+          $C$, $R$ & weight limit and rent per unit of time \\
+        \end{tabular}
+        \small
+        \[ \text{speed}\quad v(W) = v_{\max} - \nu W, \qquad \nu = \frac{v_{\max}-v_{\min}}{C} \]
+        \[ \max\ Z(\Pi,P) = \underbrace{\sum_{i}\sum_{k} p_{ik}\,y_{ik}}_{\text{value of the items}}
+           \;-\; \underbrace{R\,T(\Pi,P)}_{\text{rent}} \]
+        \[ \text{subject to}\quad \sum_{i}\sum_{k} w_{ik}\,y_{ik} \le C \]
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \figcard{\includegraphics[width=\linewidth, height=0.6\textheight, keepaspectratio]{fig2_ttp_example.pdf}\\[-0.1em]
+        {\scriptsize Example instance of \citet{polyakovskiy2014comprehensive}}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 5:00
+\begin{frame}{Benchmark instances}
+  \begin{columns}[c]
+    \begin{column}{0.36\textwidth}
+      \begin{itemize}
+        \item Library of 9,720 instances \citep{polyakovskiy2014comprehensive}
+        \item \alert{60 instances} used by all the compared algorithms
+        \begin{itemize}
+          \item 20 maps, from eil76 (76 cities) to pla33810 (33,810 cities)
+          \item 75 to 338,090 items
+        \end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+      \begin{cardbox}
+        \centering\footnotesize
+        \begin{tabular}{@{}c c p{4.1cm} l@{}}
+          \toprule
+          Cat. & Items/city & Knapsack type & Capacity \\
+          \midrule
+          A & 1 & bounded strongly correlated & small \\
+          B & 5 & uncorrelated, similar weights & moderate \\
+          C & 10 & uncorrelated & large \\
+          \bottomrule
+        \end{tabular}
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{keynote}
+    dsj1000 in category A has a rent of 0.00, so it is a pure knapsack problem
+    \citep{alanazi2026unmasking}.
+  \end{keynote}
+\end{frame}
+
+% =====================================================================
+\section{Literature Review}
+
+% ------------------------------------------------------------------ 5:30
+\begin{frame}{The TTP literature at a glance}
+  \centering
+  \begin{tcolorbox}[enhanced, colback=white, colframe=psauline, boxrule=0.4pt, arc=3pt,
+    left=4pt, right=4pt, top=3pt, bottom=3pt, halign=center, drop fuzzy shadow={black!40}]
+    \includegraphics[width=\linewidth, height=0.65\textheight, keepaspectratio]{fig2b_literature_dashboard_slides.pdf}
+  \end{tcolorbox}
+  \vspace{0.1em}
+  {\small \mm{59 papers} from 2013 to 2026, only \mm{8} use all 60 instances \citep{khemakhem2027lean}}
+\end{frame}
+
+% ------------------------------------------------------------------ 6:15
+\begin{frame}{Nine state-of-the-art algorithms compared with MMAILS}
+  \begin{cardbox}
+  \centering\small
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Algorithm & Year & Family & Tour search & Packing search \\
+    \midrule
+    MATLS & 2014 & Population & Crossover, 2-opt & Insertion, bit-flip \\
+    S5 & 2015 & Constructive & Restarted Lin-Kernighan & Greedy score \\
+    CS2SA & 2016 & Single-solution & 2-opt & Annealing \\
+    MA2B & 2016 & Population & Crossover, 2-opt & Bit-flip \\
+    CS2SA* & 2018 & Single-solution & 2-opt & Annealing \\
+    \alert{CoCo} & 2019 & Coordination & PGCH & Boundary bit-flip \\
+    RWS & 2021 & Single-solution & 2-opt & Greedy, annealing \\
+    SAVI & 2023 & Single-solution & 2-opt, insertion & Annealing, bit-flip \\
+    \alert{CoCo+} & 2023 & Coordination & PGCH or LGCH & Marginal bit-flip \\
+    \bottomrule
+  \end{tabular}
+  \end{cardbox}
+  \vspace{0.2em}
+  {\small All values are published means of 10 runs of 600 seconds}
+\end{frame}
+
+% =====================================================================
+\section{Exact and General Solvers}
+
+% ------------------------------------------------------------------ 6:45
+\begin{frame}{Can a solver do it? Gurobi and Hexaly}
+  \begin{columns}[c]
+    \begin{column}{0.4\textwidth}
+      \small
+      \begin{itemize}
+        \item MIP model solved by Gurobi, list-based model by Hexaly
+        \item 600 small instances of \citet{khemakhem2027lean}, 600 seconds each
+      \end{itemize}
+      \begin{cardbox}
+      \centering\scriptsize
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Graph & Proven optimal & Median gap (\%) \\
+        \midrule
+        toy-11 & 120 / 120 & -- \\
+        toy-21 & 44 / 120 & 6.93 \\
+        toy-31 & 1 / 120 & 27.97 \\
+        toy-41 & 0 / 120 & 48.42 \\
+        eil51 & 0 / 120 & $>100$ \\
+        \bottomrule
+      \end{tabular}
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \figcard{\includegraphics[width=\linewidth, height=0.6\textheight, keepaspectratio]{fig6_gurobi_scaling.pdf}}
+    \end{column}
+  \end{columns}
+  \vspace{0.2em}
+  \begin{keynote}
+    \alert{Exact methods do not scale}, and Hexaly has a negative mean objective on 41 of the
+    60 benchmark instances. A dedicated heuristic is needed.
+  \end{keynote}
+\end{frame}
+
+% =====================================================================
+\section{The MMAILS Algorithm}
+
+% ------------------------------------------------------------------ 7:30
+\begin{frame}{MMAILS at a glance: one run of $B = 600$ seconds}
+  \begin{cardbox}
+  \centering
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[thick, psaugray, -{Stealth}] (0,0) -- (13.4,0);
+    \foreach \x/\t in {0/0, 1.1/40\,s, 7.6/$0.6B$, 12.8/$B$}
+      { \draw[psaugray] (\x,0.08) -- (\x,-0.08); \node[lab, anchor=north] at (\x,-0.1) {\t}; }
+    \fill[psauteal!35] (0,0.2) rectangle (1.05,0.75);
+    \foreach \i in {0,...,11}
+      \fill[psaunavy!\the\numexpr 35+4*\i\relax, rounded corners=1pt]
+        ({1.15+\i*0.535},0.2) rectangle ({1.15+\i*0.535+0.48},0.75);
+    \fill[psaugold!80, rounded corners=1pt] ({1.15+7*0.535},0.2) rectangle ({1.15+7*0.535+0.48},0.75);
+    \fill[psaugold!80, rounded corners=1pt] (7.65,0.2) rectangle (12.8,0.75);
+    \node[font=\tiny, text=white] at (4.3,0.47) {12 chains};
+    \draw[arr, psaugold!70!black, bend left=30] ({1.15+7*0.535+0.24},0.8) to node[above, font=\scriptsize\bfseries, text=psaugold!60!black]{the best chain resumes} (10.2,0.8);
+    \node[tbox, text width=3.0cm, anchor=north] at (1.7,-0.55) {\textbf{1. Initial tours}\\ Chained Lin--Kernighan builds up to 8 tours, each packed by a greedy rule};
+    \node[box, text width=4.3cm, anchor=north] at (5.9,-0.55) {\textbf{2. Exploration}\\ short chains, one after another, each from a selected tour with its own random seed};
+    \node[gbox, text width=3.9cm, anchor=north] at (10.6,-0.55) {\textbf{3. Continuation}\\ the chain that found the best solution continues from it until $B$};
+  \end{tikzpicture}
+  \end{cardbox}
+  \vspace{0.2em}
+  \begin{keynote}
+    Each chain is an \alert{adaptive iterated local search}. 12 chains if $n < 10{,}000$, otherwise one
+    chain per selected tour. MMAILS returns the best solution found by any step.
+  \end{keynote}
+\end{frame}
+
+% ------------------------------------------------------------------ 8:15
+\begin{frame}{Step 1: diverse initial solutions}
+  \begin{cardbox}
+  \centering
+  \begin{tikzpicture}[node distance=5mm]
+    \node[box, text width=2.4cm] (lk) {\textbf{Linkern}\\ up to 8 runs, own seeds, stopped at 32 s};
+    \node[gbox, text width=2.6cm, right=of lk] (gp) {\textbf{Greedy packing}\\ $\lambda \in \{1,2,4\}$, the best plan is kept};
+    \node[box, text width=2.0cm, right=of gp] (rr) {\textbf{Remove}\\ repeated tours};
+    \node[tbox, text width=3.2cm, right=of rr] (ff) {\textbf{Farthest first}\\ keep the most different tours, 8 (or 4 if $n \ge 10{,}000$)};
+    \draw[arr] (lk) -- (gp); \draw[arr] (gp) -- (rr); \draw[arr] (rr) -- (ff);
+  \end{tikzpicture}
+  \end{cardbox}
+  \vspace{0.2em}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{infocard}{Greedy score of an item}
+        \vspace{-0.6em}
+        \[ s_{ik}(\lambda) = \frac{p_{ik} - \lambda\, c_{ik}}{w_{ik}} \]
+        \vspace{-0.4em}
+        value minus $\lambda$ times its extra rent $c_{ik}$, per unit of weight. Items are packed
+        by decreasing score while it is positive and the item fits.
+      \end{infocard}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{infocard}{Distance between two tours}
+        share of the cities whose next city differs. The farthest tours give
+        the chains \mm{different starting points}.
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 8:45
+\begin{frame}{Step 2: one chain is an adaptive iterated local search}
+  \begin{cardbox}
+  \centering
+  \begin{tikzpicture}[x=1cm, y=1cm, every node/.style={minimum height=9mm}]
+    \node[box, text width=1.6cm] (init) at (0,0) {initial solution};
+    \node[gbox, text width=1.6cm] (recon) at (2.6,0) {RECON\\ repack};
+    \node[box, text width=2.4cm] (start) at (5.5,0) {start phase\\ until weak stop};
+    \node[nbox, text width=2.2cm] (kick) at (8.8,0) {KICK\\ copy of the chain best};
+    \node[tbox, text width=1.8cm] (rep) at (11.7,0) {repair phase};
+    \node[gbox, text width=1.8cm] (adapt) at (11.7,-1.7) {adapt the kick size};
+    \node[box, text width=2.2cm] (imp) at (8.6,-1.7) {improvement phase until weak stop};
+    \draw[arr] (init) -- (recon); \draw[arr] (recon) -- (start); \draw[arr] (start) -- (kick);
+    \draw[arr] (kick) -- (rep); \draw[arr] (rep) -- (adapt);
+    \draw[arr] (adapt) -- node[above, font=\tiny, text=good, fill=white, inner sep=1pt]{succeeded} (imp);
+    \draw[arr] (imp.north) -- (imp.north |- kick.south);
+    \draw[arr, bad] (adapt.south) -- ++(0,-0.35) -| node[pos=0.25, below, font=\tiny, text=bad]{failed: next kick at once} (7.2,-0.25) -- ([yshift=-2.5mm]kick.west);
+  \end{tikzpicture}
+  \end{cardbox}
+  \vspace{0.1em}
+  \small
+  \begin{itemize}
+    \item Three solutions are kept: the \alert{current} solution, the \alert{chain best} and the \alert{global best}
+    \item Every move is evaluated \mm{exactly} on the TTP objective. Every operator except the kick
+          is kept only if it improves
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 9:30
+\begin{frame}{Inside a phase: cycles, windows and weak stops}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \begin{cardbox}
+      \centering
+      \begin{tikzpicture}
+        \node[box, text width=6.2cm, align=left] (cyc) at (0,0) {\textbf{One cycle}\\
+          $\cdot$ 2-opt batch: 2048 pairs (a city, one of its 20 nearest neighbors)\\
+          $\cdot$ bit-flip batch: 2048 random items\\
+          $\cdot$ class B only: repack a segment of 30 to 60 cities};
+        \foreach \i in {0,...,7}
+          \fill[psaunavy!\the\numexpr 25+8*\i\relax, rounded corners=1pt] ({-3.1+\i*0.78},-1.55) rectangle ({-3.1+\i*0.78+0.7},-1.15);
+        \fill[bad!60, rounded corners=1pt] ({-3.1+6*0.78},-1.55) rectangle ({-3.1+6*0.78+0.7},-1.15);
+        \fill[bad!60, rounded corners=1pt] ({-3.1+7*0.78},-1.55) rectangle ({-3.1+7*0.78+0.7},-1.15);
+        \node[font=\tiny, text=psaugray, anchor=north] at (0,-1.6) {windows of 32 cycles, with the TTP descent every 4 windows};
+        \draw[arr] (cyc.south) ++(-2.6,0) -- (-2.75,-1.1);
+        \node[tbox, text width=6.2cm] (ws) at (0,-2.75) {two \textcolor{bad}{\textbf{weak}} windows in a row $\rightarrow$ TTP descent, then RECON\\
+          no improvement $\rightarrow$ \textbf{weak stop}, the phase ends};
+      \end{tikzpicture}
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \small
+      \begin{itemize}
+        \item Each batch applies only its \alert{best} move, if it gains
+        \item A window is \alert{weak} if the objective grows by less than 0.01\,\% of the total profit
+              (or of $|Z|$, if larger)
+        \item The length of a phase \mm{adapts itself} to the progress of the search
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 10:15
+\begin{frame}{The kick and its adaptive size}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{cardbox}
+      \centering
+      \begin{tikzpicture}[seg/.style={minimum height=4.5mm, font=\scriptsize\bfseries, text=white, inner sep=0}]
+        \node[seg, fill=psaugray, minimum width=1.1cm] (a) at (0,0) {A};
+        \node[seg, fill=psauteal, minimum width=1.4cm, right=0pt of a] (b) {B};
+        \node[seg, fill=psaugold!80!black, minimum width=1.0cm, right=0pt of b] (c) {C};
+        \node[seg, fill=psaugray, minimum width=1.1cm, right=0pt of c] (d) {D};
+        \node[seg, fill=psaugray, minimum width=1.1cm] (a2) at (0,-1.0) {A};
+        \node[seg, fill=psaugold!80!black, minimum width=1.0cm, right=0pt of a2] (c2) {C};
+        \node[seg, fill=psauteal, minimum width=1.4cm, right=0pt of c2] (b2) {B};
+        \node[seg, fill=psaugray, minimum width=1.1cm, right=0pt of b2] (d2) {D};
+        \draw[arr] (b.south) -- (b2.north); \draw[arr] (c.south) -- (c2.north);
+        \node[font=\tiny, text=psaugray, anchor=north] at ([xshift=-0.0cm]c2.south east) {B and C shorter than the kick size, then repacked};
+      \end{tikzpicture}
+      \end{cardbox}
+      \begin{infocard}{Result of the repair}
+        \footnotesize
+        \textbf{easy}: back near the chain best within 32 cycles\\
+        \textbf{hard}: back near it later\\
+        \textbf{accepted}: weak stop, but $\ge 95$\,\% of the loss won back\\
+        \textbf{failed}: otherwise
+      \end{infocard}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{cardbox}
+      \centering\scriptsize
+      \begin{tikzpicture}[node distance=3mm]
+        \node[gbox, text width=4.6cm] (s) {start: $\max(16, \lfloor n/8 \rfloor)$ cities};
+        \node[box, text width=4.6cm, below=of s, draw=bad] (f) {after a \textbf{failed} repair: size $\div 2$, not below 16};
+        \node[box, text width=4.6cm, below=of f, draw=good] (e) {after \textbf{two easy} repairs in a row without a new chain best: size $\times 2$, not above $n-3$};
+      \end{tikzpicture}
+      \end{cardbox}
+      \begin{keynote}
+        The kick becomes \mm{smaller} when it breaks too much and \mm{larger} when it is too easy to undo.
+      \end{keynote}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 11:00
+\begin{frame}{Deeper operators: TTP descent and RECON}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{TTP descent, four kinds of moves}
+        \footnotesize
+        \begin{enumerate}\setlength\itemsep{0pt}
+          \item item flips, estimated then checked exactly
+          \item item swaps (class A only)
+          \item Or-opt: move 1 to 3 cities next to a near neighbor, then flip their items
+          \item joint Or-opt ($n \le 5000$), tested with item flips
+        \end{enumerate}
+        At most 50 rounds and 0.05 to 2 s per call
+      \end{infocard}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{RECON, a new packing for the current tour}
+        \footnotesize
+        \centering
+        \begin{tikzpicture}[x=0.9cm]
+          \draw[thick, psaugray] (0,0) -- (4.5,0);
+          \foreach \i in {0,...,30} \fill[psaugold!80!black] ({0.15*\i},0) circle (1.3pt);
+          \node[lab, anchor=north] at (0,-0.08) {$\lambda=0.1$};
+          \node[lab, anchor=north] at (4.5,-0.08) {$\lambda=100$};
+          \node[lab, anchor=south] at (2.25,0.08) {31 values on a log scale};
+        \end{tikzpicture}\\[2pt]
+        \raggedright
+        tour and reversed tour, each with the 31 values: up to \textbf{63} candidates.
+        At most 20\,\% of the chain's time and 20 s per call
+      \end{infocard}
+    \end{column}
+  \end{columns}
+  \vspace{0.3em}
+  \begin{keynote}
+    Tour moves and packing moves \mm{alternate} in the same chain, so the route and the items are
+    improved together, as the TTP requires.
+  \end{keynote}
+\end{frame}
+
+% =====================================================================
+\section{Experimental Results}
+
+% ------------------------------------------------------------------ 11:30
+\begin{frame}{Experimental setup}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \item 60 benchmark instances, \alert{10 runs of 600 seconds} each, as in the published results
+        \item Compared with the published means of the nine SOTA algorithms and with Hexaly
+        \item All \mm{600 runs} pass an independent checker that recomputes the objective
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{infocard}{Measures}
+        wins and losses on the 60 instances\\
+        margin $100\,(Z_{\text{MMAILS}} - Z_A)/Z_A$\\
+        mean rank and mean RDI of the 11 algorithms\\
+        relative standard deviation (RSD) of the 10 runs
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 12:00
+\begin{frame}{Wins and losses}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \figcard{\includegraphics[width=\linewidth]{fig8_wins.pdf}}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{keynote}
+        MMAILS has the higher value on more than half of the instances against
+        \mm{7 of the 9} SOTA algorithms.
+      \end{keynote}
+      \small
+      \begin{itemize}
+        \item \mm{56 of 60} against MATLS
+        \item \mm{60 of 60} against Hexaly
+        \item No tie on any instance
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 12:45
+\begin{frame}{Head-to-head margins against each algorithm}
+  \begin{cardbox}
+  \centering\small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Opponent & MMAILS wins & MMAILS losses & Mean margin (\%) & Median margin (\%) \\
+    \midrule
+    \rowcolor{mmrow} MATLS & \textbf{56} & 4 & \pos{+3.45} & \pos{+2.33} \\
+    \rowcolor{mmrow} MA2B & \textbf{45} & 15 & \pos{+1.43} & \pos{+2.00} \\
+    \rowcolor{mmrow} SAVI & \textbf{44} & 16 & \pos{+4.05} & \pos{+1.96} \\
+    \rowcolor{mmrow} CS2SA* & \textbf{44} & 16 & \pos{+4.64} & \pos{+2.20} \\
+    \rowcolor{mmrow} RWS & \textbf{42} & 18 & \pos{+3.37} & \pos{+2.10} \\
+    \rowcolor{mmrow} S5 & \textbf{38} & 22 & \pos{+0.95} & \pos{+0.17} \\
+    \rowcolor{mmrow} CS2SA & \textbf{37} & 23 & \pos{+1.82} & \pos{+1.26} \\
+    CoCoP & 13 & 47 & \negv{$-$1.02} & \negv{$-$0.69} \\
+    CoCo & 11 & 49 & \negv{$-$1.11} & \negv{$-$0.85} \\
+    \bottomrule
+  \end{tabular}
+  \end{cardbox}
+  \vspace{0.1em}
+  {\small Gold rows: MMAILS is better on most instances, with a positive mean margin.}
+\end{frame}
+
+% ------------------------------------------------------------------ 13:30
+\begin{frame}{Head to head with CoCo, the strongest algorithm}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \figcard{\includegraphics[width=\linewidth, height=0.7\textheight, keepaspectratio]{fig11_h2h_coco.pdf}}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \begin{cardbox}
+        \centering\footnotesize
+        \begin{tabular}{@{}lrr@{}}
+          \toprule
+          Category & MMAILS wins & Mean margin \\
+          \midrule
+          A & 5 / 20 & \negv{$-$0.36\,\%} \\
+          B & 3 / 20 & \negv{$-$2.37\,\%} \\
+          C & 3 / 20 & \negv{$-$0.60\,\%} \\
+          \midrule
+          All & 11 / 60 & \negv{$-$1.11\,\%} \\
+          \bottomrule
+        \end{tabular}
+      \end{cardbox}
+      \footnotesize
+      \begin{itemize}
+        \item CoCo is better on 49 instances, but the median gap is only \mm{0.85\,\%}
+        \item The gap is largest in \alert{category B}
+        \item Same picture against CoCoP: 13 wins, $-$1.02\,\%
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 14:30
+\begin{frame}{Mean rank and mean RDI of the eleven algorithms}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \figcard{\includegraphics[width=\linewidth, height=0.4\textheight, keepaspectratio]{fig9_rank.pdf}}
+      \centering\small Rank: MMAILS is \mm{third} (4.50), after CoCo and CoCoP
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \figcard{\includegraphics[width=\linewidth, height=0.4\textheight, keepaspectratio]{fig10_rdi.pdf}}
+      \centering\small RDI: MMAILS is \mm{first} (3.57), before CoCoP (4.42)
+    \end{column}
+  \end{columns}
+  \vspace{0.3em}
+  \begin{keynote}
+    When MMAILS loses, it usually loses by a small margin. The RDI is compressed by the very low
+    values of Hexaly, so it must be read together with the rank.
+  \end{keynote}
+\end{frame}
+
+% ------------------------------------------------------------------ 15:15
+\begin{frame}{Where MMAILS gains and loses, and how stable it is}
+  \begin{columns}[c]
+    \begin{column}{0.4\textwidth}
+      \figcard{\includegraphics[width=\linewidth, height=0.68\textheight, keepaspectratio]{fig20_gains_losses.pdf}}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Largest gains in \alert{category A}, up to \mm{$+9.25$\,\%} against SAVI
+        \item In category C, all mean margins lie between $-1.40$\,\% and $+1.08$\,\%
+      \end{itemize}
+      \begin{cardbox}
+        \centering\footnotesize
+        \begin{tabular}{@{}lrrr@{}}
+          \toprule
+          Category & Mean RSD (\%) & Median & Max \\
+          \midrule
+          A & 0.66 & 0.58 & 1.92 \\
+          B & 1.22 & 1.16 & 3.59 \\
+          C & 0.51 & 0.47 & 1.10 \\
+          \midrule
+          \rowcolor{mmrow} All & \textbf{0.80} & 0.69 & 3.59 \\
+          \bottomrule
+        \end{tabular}
+      \end{cardbox}
+      \begin{itemize}
+        \item The best run beats the best-known solution on \mm{22 of the 60} instances
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Conclusion}
+
+% ------------------------------------------------------------------ 16:00
+\begin{frame}{What MMAILS brings}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{The method}
+        \begin{itemize}
+          \item Diverse starts: farthest-first choice of Linkern tours
+          \item Phases that stop by themselves on weak progress
+          \item A kick size \mm{adapted} to the outcome of the repair
+          \item Tour and packing improved together, with RECON over 31 values of $\lambda$
+          \item Every move evaluated \mm{exactly}
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}{The results on the 60 instances}
+        \begin{itemize}
+          \item Better than \mm{7 of the 9} SOTA algorithms on most instances
+          \item \mm{Third} mean rank, \mm{lowest} mean RDI
+          \item Within about 1.1\,\% on average of CoCo and CoCoP
+          \item Stable, mean RSD of \mm{0.80\,\%}
+          \item Beats the best-known solution on \mm{22} instances
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 17:00
+\begin{frame}{Limitations and future work}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}[colframe=bad!70!black, colbacktitle=bad!70!black]{Limitations}
+        \begin{itemize}
+          \item Comparison with published values only
+          \item No statistical test
+          \item 60 of the 9,720 instances
+          \item Parameters set empirically, no ablation study
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}[colframe=good!70!black, colbacktitle=good!70!black]{Future work}
+        \begin{itemize}
+          \item Move-synchronized coordination, as in CoCo and CoCo+
+          \item Packing operators that scale to category C
+          \item Ablation study and systematic tuning
+          \item Journal paper on MMAILS, taking into account LARC \citep{chebil2026load}
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 17:45
+\begin{frame}[plain, noframenumbering]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[psaunavy] (current page.south west) rectangle (current page.north east);
+    \fill[psaugold] ([xshift=-1.5cm, yshift=-0.2cm]current page.center) rectangle ([xshift=1.5cm, yshift=-0.12cm]current page.center);
+    \node[text=white, font=\Huge\bfseries, anchor=south] at ([yshift=0.1cm]current page.center) {Thank you};
+    \node[text=psaugold, font=\Large, anchor=north] at ([yshift=-0.5cm]current page.center) {Questions?};
+  \end{tikzpicture}
+\end{frame}
+
+% =====================================================================
+% Backup slides, shown only if asked
+\appendix
+
+\begin{frame}{Backup: overview of MMAILS (Figure 3.1 of the thesis)}
+  \centering
+  \figcard[0.8\textwidth]{\includegraphics[height=0.7\textheight]{fig4_mmails_overview.pdf}}
+\end{frame}
+
+\begin{frame}{Backup: the moves, illustrated}
+  \centering
+  \figcard[0.85\textwidth]{\includegraphics[height=0.7\textheight]{fig5_operators.pdf}}
+\end{frame}
+
+\begin{frame}{Backup: head to head with CoCoP}
+  \centering
+  \figcard[0.75\textwidth]{\includegraphics[height=0.7\textheight]{fig12_h2h_cocop.pdf}}
+\end{frame}
+
+\begin{frame}{Backup: run-to-run spread on each instance}
+  \centering
+  \figcard[0.85\textwidth]{\includegraphics[height=0.7\textheight]{fig21_seed_spread.pdf}}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography[heading=none]
+\end{frame}
+
+\end{document}

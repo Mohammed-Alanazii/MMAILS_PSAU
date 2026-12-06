@@ -1,4 +1,4 @@
-# A Multi-Start Iterated Local Search for the Traveling Thief Problem
+# A Multi-Movement Adaptive Iterated Local Search for the Traveling Thief Problem
 
 Master of Applied Artificial Intelligence, Prince Sattam bin Abdulaziz University.
 
@@ -76,22 +76,10 @@ sections and figures, the captions, the citation style and the page layout.
 - Define every acronym at its first use and add it to `frontmatter/abbreviations.tex`.
 - Refer to chapters, sections, figures and tables with `\ref`, never with a number written by hand.
 
-## To do
+## Status
 
-The remarks of the supervisor appear as numbered footnotes in `thesis_markup.pdf`.
-
-1. Acknowledgements, still to be written.
-2. Introduction. Check the values −30 and 50 against the example of Bonyadi et al. (2013).
-3. Chapter 2. Check the sentence on Pathirage Don et al. (2025) and the meaning of "75 % in each
-   generation" for MA2B against the papers.
-4. Appendix C. State where the code and the results of MMAILS are available, and attach any
-   ethics form required by PSAU. The origin of the 600 small instances is already given.
-5. Some figure images still use British spelling. Regenerate them with American spelling.
-   Figure 1.1 says "Packing While Travelling", Figure 2.1 says "optimisation", and Figures 3.1
-   and 3.2 say "neighbouring" and "neighbours".
-6. The thesis never says what "MMAILS" stands for. Define it at the start of Chapter 3 (TO DO in
-   the marked version) and add it to the list of abbreviations.
-7. The caption of Figure 1.2 starts with a lowercase letter ("an example").
+`thesis_clean.pdf` is the final version, to be submitted to the examiners. All the remarks of the
+supervisor have been addressed. The defence slides are in `../slides`.
 
 Recommended if time allows
 
