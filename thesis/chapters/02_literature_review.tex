@@ -233,7 +233,7 @@ The initial solution is CLK for the tour and greedy packing plan, then it \repla
 
 \subsection{MA2B (2016)}
 \label{sec:ma2b}
-MA2B is the second algorithm of \added[id=MAHDI]{the paper of} El-Yafrani and \replaced[id=MAHDI]{Ahiod~}{Ahiod paper~}\citep{el2016population}, \replaced[id=MAHDI]{a population-based}{it's population based heuristics mainly use} memetic algorithm with a population of 40 solutions of which 75\% \added[id=MAHDI]{are renewed} in each \replaced[id=MAHDI]{generation.\comment[id=MAHDI]{Please check the meaning of ``75\% in each generation'' against the paper.}}{generation.}
+MA2B is the second algorithm of \added[id=MAHDI]{the paper of} El-Yafrani and \replaced[id=MAHDI]{Ahiod~}{Ahiod paper~}\citep{el2016population}, \replaced[id=MAHDI]{a population-based}{it's population based heuristics mainly use} memetic algorithm with a population of 40 solutions of which 75\%(the selection rate) \added[id=MAHDI]{are renewed} in each \replaced[id=MAHDI]{generation.\comment[id=MAHDI]{Please check the meaning of ``75\% in each generation'' against the paper.}}{generation.}
 The initial \replaced[id=MAHDI]{solutions are random tours}{solution is random tour} improved with \added[id=MAHDI]{a} limited number of Lin-Kernighan (LK) iterations, \replaced[id=MAHDI]{with}{and} greedy packing \replaced[id=MAHDI]{plans.}{plan.}
 Parents are chosen by tournament selection and combined by the maximal preservative \replaced[id=MAHDI]{crossover (MPX), and}{crossover,} each item keeps the state it had in the parent from which its city is inherited, which links the two parts.
 The offspring is improved by 2-opt \replaced[id=MAHDI]{moves on}{movement for} the tour and then by bit-flips on the packing plan.
