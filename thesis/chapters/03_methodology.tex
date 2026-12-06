@@ -1,0 +1,315 @@
+\chapter{Methodology}
+\label{ch:chapter_03}
+This chapter describes MMAILS, the algorithm proposed in this thesis for TTP1 as defined in Section~\ref{sec:Definitions}.\comment[id=MAHDI]{Please write here what the acronym MMAILS stands for, and add it to the list of abbreviations.}
+\replaced[id=MAHDI]{It starts}{Start} with an overview of the \replaced[id=MAHDI]{algorithm}{algorithm,} and describes how a solution is represented and evaluated.
+\replaced[id=MAHDI]{It then describes}{Then describe} how the initial tours and the packing plans are built, and \replaced[id=MAHDI]{describes}{describe} the local search moves, the TTP descent and the kick.
+\replaced[id=MAHDI]{Finally, it}{Finally} gives the complete algorithm, its computational \replaced[id=MAHDI]{complexity}{complexity,} and its \replaced[id=MAHDI]{parameters.}{parameters and implementation.}
+
+\section{Overview}
+\label{sec:overview}
+MMAILS solves one TTP1 instance within a fixed time budget $B$, which is 600 seconds.
+A solution consists of a tour, which begins and ends at the first city, and a binary packing plan.
+As Figure~\ref{fig:mmails_overview} shows, a run has three steps.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_mmails_overview.pdf}
+  \caption{Overview of MMAILS: the three steps of one run (left) and the steps of one chain (right).}
+  \label{fig:mmails_overview}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Initial tours.} In the first 40 seconds, CLK builds up to eight initial tours, and each tour is packed by a greedy algorithm.
+  Repeated tours are removed, and the most different of the remaining tours are selected, up to eight for instances with fewer than 10,000 cities, and up to four otherwise.
+  \item \textbf{Exploration.} Until about $0.6B$, short chains search from the selected initial tours, one after another, each for the same amount of time.
+  Instances with less than 10,000 cities have 12 chains, which take turns over the selected tours, so a tour can be used by more than one chain, \added[id=MAHDI]{while} larger instances have one chain per selected tour.
+  Each chain uses its own random seed, so chains that begin from the same tour sample different moves and follow different searches.
+  \item \textbf{Continuation.} The chain that found the best solution continues from that solution until the time limit.
+\end{enumerate}
+
+Each chain is an iterated local search. Besides its local search moves, a chain uses two deeper
+procedures, \deleted[id=MAHDI]{which is} the TTP \replaced[id=MAHDI]{descent}{descent,} and RECON (packing reconstruction), which builds a new packing plan for the current tour with the greedy algorithm.
+MMAILS keeps three kinds of solutions. The \emph{current solution} of a chain is the solution that is changing now in the search, and the \emph{chain best} is the best solution that the chain has found so far.
+The \emph{global best} is the best solution of the whole \replaced[id=MAHDI]{run. Whenever}{run, whenever} any step of MMAILS finds a solution that is better than the global best before the time limit, this solution becomes the new global best, and MMAILS returns the global best at the time limit.
+
+The local search of a chain proceeds in \emph{cycles}.
+A cycle is one iteration of the local search, which \replaced[id=MAHDI]{applies 2-opt moves}{one 2-opt movements} on the \replaced[id=MAHDI]{tour and bit-flips}{tour, bit-flip} on the items and, in \replaced[id=MAHDI]{class~B, repacks}{Category~B} a short segment of the \replaced[id=MAHDI]{tour.}{tour is repacked.}
+Cycles are grouped into \emph{windows} of 32 consecutive cycles, or fewer when the phase runs out of time, and the TTP descent runs whenever four windows have passed since its last call.
+At the end of each window, the chain compares the objective value with its value at the start of the window: the window is \emph{weak} if the objective value increases by less than 0.01\,\% of the total profit or of the absolute objective value at the start of the window, whichever is larger.
+After two weak windows in a row, the chain tries the TTP descent and then RECON, if neither improves the current solution, the chain ends its current phase of windows, which is called a \emph{weak stop}.
+
+Each chain begins with one initial solution.
+The chain first applies RECON to this solution.
+A start phase then improves the solution until a weak stop or until half of the chain's time has passed.
+After that, the chain repeats four steps until its time limit.
+First, a kick copies the chain best, swaps two \replaced[id=MAHDI]{neighboring}{neighbors} segments of its tour and repacks it.
+Second, a repair phase improves this kicked solution until its objective value is close to chain best, or until a weak stop.
+Third, the size of the next kick is adapted to the result of the repair.
+Fourth, if the repair succeeded, an improvement phase continues until a weak stop.
+RECON also runs once after every full minute of chain time, while the time reserved for it lasts.
+
+\section{Solution Representation}
+\label{sec:solution_represntation}
+MMAILS represents a solution as a pair
+\[S = (\Pi, P),\]
+where:
+\begin{itemize}
+    \item $\Pi=(x_1,\dots,x_n)$ is the tour, a permutation of the $n$ cities that starts at city~1.
+    \item $P=(y_{ik})$ is the packing plan, a binary vector with one value for each item: $y_{ik}=1$ if item $I_{ik}$ is packed and $y_{ik}=0$ otherwise.
+\end{itemize}
+
+To evaluate moves efficiently, MMAILS stores the tour and packing plan, the total weight and profit, the position of each city, and the distance, carried weight, and travel time of each edge.
+Distances are calculated from city coordinates when needed, avoiding the need to store a distance matrix.
+Adding or removing an item at position $j$ affects only edges $j$ to $n$, while a 2-opt move reversing positions $a$ to $b$ affects only edges $a-1$ to $b$.
+Therefore, each move can be evaluated in at most $O(n)$ time, and moves that exceed the capacity $C$ are rejected immediately.
+
+\section{Initial Solution}
+\label{sec:initial}
+An initial solution of MMAILS is a selected initial tour together with its greedy packing plan.
+This section describes how the initial tours are built and selected (Algorithm~\ref{alg:initial_tours}) and how each tour is packed (Algorithm~\ref{alg:initial_packing}).
+
+\subsection{Initial Tours}
+\label{sec:mmails_tours}
+The initial tours are built by Chained Lin--Kernighan (CLK), implemented as Linkern. Linkern receives only the coordinates of the cities, so its tours do not take the items into account.
+CLK builds a good TSP tour quickly, and its tours are also used as the initial tours of other TTP algorithms~\citep{faulkner2015approximate,el2018efficiently,namazi2019cooperative,nguyen2023simulated}.
+Within the first 32 seconds of a run, Linkern is executed up to eight times, one after another, each with its own random seed.
+By default, a Linkern run performs $n$ kicks, where $n$ is the number of cities. For class~B instances, the fifth to eighth runs perform only $\max(10,\lfloor n/100\rfloor)$ kicks. This choice was made empirically, since class~B instances have similar item weights that are uncorrelated with the distances.
+No Linkern run starts after 32 seconds, and a run that is still active at 32 seconds is stopped. The time between 32 and 40 seconds is reserved for packing.
+Each tour is packed with Algorithm~\ref{alg:initial_packing}. The resulting solution is kept only if the packing finishes before the 40-second mark.
+
+Repeated tours are removed, keeping the first occurrence. The remaining tours are then selected: up to eight for instances with fewer than 10,000 cities, and up to four otherwise.
+The distance $d(\Pi_a,\Pi_b)$ between two tours is defined as the ratio of cities whose next city differs between the two tours.
+The first tour produced is selected first, \replaced[id=MAHDI]{and each}{Each} following tour is chosen as the one that is farthest from the tours already selected, until enough tours are selected or no tour is left. The selected tours keep the order in which they were chosen.
+Algorithm~\ref{alg:initial_tours} \replaced[id=MAHDI]{summarizes}{summarises} these steps.
+
+\begin{algorithm}[tbh]
+\caption{Initial tours}
+\label{alg:initial_tours}
+\begin{algorithmic}[1]
+\Require TTP1 instance with $n$ cities and its class; random seed $\sigma$
+\Ensure selected initial solutions $\mathcal{S}$, in the order of selection
+\State $\mathcal{P} \gets \emptyset$ \Comment{list of packed initial tours}
+\For{$k \gets 1$ \textbf{to} $8$} \Comment{Linkern runs}
+  \State \algorithmicif\ 32 seconds have passed since the start of the run \algorithmicthen\ \textbf{break}
+  \State $K \gets \max(10, \lfloor n/100 \rfloor)$ if the class is B and $k \ge 5$; otherwise $K \gets n$
+  \State Run Linkern with $K$ kicks and seed $(\sigma + 10007\,(k-1)) \bmod 2^{31}$ \Comment{stopped at 32 s}
+  \If{Linkern gave a tour $\Pi_k$}
+    \State $P_k \gets \Call{InitialPacking}{\Pi_k}$ \Comment{Algorithm~\ref{alg:initial_packing}}
+    \If{at most 40 seconds have passed since the start of the run}
+      \State Append $(\Pi_k, P_k)$ to $\mathcal{P}$
+      \State Update the global best with $(\Pi_k, P_k)$
+    \EndIf
+  \EndIf
+\EndFor
+\State Remove repeated tours from $\mathcal{P}$ \Comment{the first copy is kept}
+\State $L \gets 8$ if $n < 10{,}000$; otherwise $L \gets 4$
+\State $\mathcal{S} \gets (\mathcal{P}[1])$ \Comment{list with the first solution of $\mathcal{P}$}
+\While{$|\mathcal{S}| < L$ and $\mathcal{P} \setminus \mathcal{S} \neq \emptyset$}
+  \State $(\Pi_j, P_j) \gets \arg\max_{(\Pi_k, P_k) \in \mathcal{P} \setminus \mathcal{S}} \, \min_{(\Pi, P) \in \mathcal{S}} d(\Pi_k, \Pi)$ \Comment{ties: lowest $k$}
+  \State Append $(\Pi_j, P_j)$ to $\mathcal{S}$
+\EndWhile
+\State \Return $\mathcal{S}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Initial Packing}
+\label{sec:mmails_packing}
+The greedy packing builds a packing plan for a fixed tour $\Pi$.
+For each city $i$, let $D_i$ be the length of the part of the tour from city $i$ back to city~1.
+If an item $I_{ik}$ of city $i$ were the only packed item, the thief would carry it over this distance at the speed $v_{\max}-\nu w_{ik}$, and the extra rent would be
+\begin{equation}
+  c_{ik} = R\, D_i \left( \frac{1}{v_{\max}-\nu w_{ik}} - \frac{1}{v_{\max}} \right).
+  \label{eq:extra_rent}
+\end{equation}
+Each item gets the score
+\begin{equation}
+  s_{ik}(\lambda) = \frac{p_{ik} - \lambda\, c_{ik}}{w_{ik}},
+  \label{eq:greedy_score}
+\end{equation}
+which is its profit minus $\lambda$ times its extra rent from Eq.~\eqref{eq:extra_rent}, per unit of weight, where $\lambda > 0$ sets how strongly the extra rent counts against the profit.
+Starting with no packed item, the greedy packing takes the items in decreasing order of score and packs each item that still fits in the knapsack, it stops at the first item whose score is not positive.
+MMAILS runs it with $\lambda = 1$, 2 and 4, computes the objective value $Z$ of each of the three plans, and keeps the best plan (Algorithm~\ref{alg:initial_packing}).
+
+\begin{algorithm}[htbp]
+\caption{Initial packing}
+\label{alg:initial_packing}
+\begin{algorithmic}[1]
+\Require tour $\Pi$
+\Ensure packing plan $P$
+\State Compute $c_{ik}$ for every item $I_{ik}$ \Comment{Eq.~\eqref{eq:extra_rent}}
+\For{$\lambda \in \{1, 2, 4\}$}
+  \State $P_\lambda \gets$ plan with no packed item
+  \For{each item $I_{ik}$ in decreasing order of $s_{ik}(\lambda)$} \Comment{Eq.~\eqref{eq:greedy_score}}
+    \State \algorithmicif\ $s_{ik}(\lambda) \le 0$ \algorithmicthen\ \textbf{break}
+    \If{the weight of the items packed in $P_\lambda$ plus $w_{ik}$ is at most $C$}
+      \State Pack $I_{ik}$ in $P_\lambda$
+    \EndIf
+  \EndFor
+\EndFor
+\State $P \gets$ the plan $P_\lambda$ with the highest $Z(\Pi, P_\lambda)$ \Comment{ties: smaller $\lambda$}
+\State \Return $P$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Local Search Operators}
+\label{sec:mmails_operators}
+Each chain \replaced[id=MAHDI]{changes}{change} its current solution with these operators: 2-opt, bit-flips, segment repack (class~B only), TTP descent, RECON, and kick, followed by repair and kick-size adaptation.
+Figure~\ref{fig:mmails_operators} illustrates four of them.
+Every committed move is evaluated exactly, and every operator except the kick updates the current solution only when its objective value improves.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_operators.pdf}
+  \caption{The Four operators of MMAILS.}
+  \label{fig:mmails_operators}
+\end{figure}
+
+\subsection{2-opt Moves, Item Flips and Segment Repacking}
+\label{sec:mmails_moves}
+
+Each cycle applies a 2-opt batch, \replaced[id=MAHDI]{a}{an} bit-flip batch, and (in class~B) a segment repack.
+Each batch \replaced[id=MAHDI]{tests}{test} its candidate moves, \replaced[id=MAHDI]{stops when it reaches its}{stop when reaches the time} limit, and \replaced[id=MAHDI]{applies}{apply} only the move with the highest gain, if the gain exceeds \(10^{-9}\).
+
+The 2-opt batch \replaced[id=MAHDI]{takes}{take} 2048 pairs, each made of a random city and one of its 20 nearest \replaced[id=MAHDI]{neighbors}{neighbours} by Euclidean distance, and skips pairs that are already adjacent in the tour.
+For a pair at positions $p_1 < p_2$, the move reverses positions $p_1+1$ to $p_2$, so the two cities become adjacent, while city~1 stays first and the packing plan does not change (Figure~\ref{fig:mmails_operators}a).
+The moves are tested from the shortest reversal to the longest, with a limit of 1.5 million reversed cities in all.
+The bit-flip batch \replaced[id=MAHDI]{takes}{take} 2048 random items (with replacement) and tests them in the order drawn: an unpacked item is packed if it fits, and a packed item is unpacked.
+A flip in the $j$-th city changes the $n-j+1$ edges from $j$ to $n$, and the limit of this batch is 1.5 million edges.
+
+In class~B, the segment repack takes a random part of the tour of 30 to 60 consecutive cities, without city~1 (Figure~\ref{fig:mmails_operators}b).
+The items of these cities are taken out of the plan and packed again in decreasing order of the score of Eq.~\eqref{eq:greedy_score} for the current tour, while the score is positive and the item fits in the free capacity.
+The score uses the chain's $\lambda$: the value in $\{1,2,4\}$ that gives the best plan for the chain's initial tour in Algorithm~\ref{alg:initial_packing}.
+The new plan is kept only if it \replaced[id=MAHDI]{increases}{increase} the objective value.
+
+\subsection{TTP Descent}
+\label{sec:mmails_descent}
+The TTP descent is a local search with four kinds of moves.
+A chain calls it after two weak windows in a row, and whenever four windows have passed since the last call.
+Its running time is limited in two \replaced[id=MAHDI]{ways.}{ways:} First, the time limit of one call is not less than 0.05 seconds and not more than 2 seconds (Table~\ref{tab:mmails_parameters}).
+Second, the chain does not call the descent when the total time of the earlier calls is more than half of the time since the chain started.
+
+A call consists of rounds, and each round runs the four steps below in order.
+The call stops when a round applies no move, after 50 rounds, or when its time limit is reached.
+A move is applied only if it increases the objective value $Z$ by more than $10^{-9}\max(1,|Z|)$, where the increase is computed exactly.
+\begin{enumerate}
+  \item \textbf{Item flips:} For each item, the operator estimates the change in the objective value $Z$ caused by flipping the \replaced[id=MAHDI]{item.}{item,} This estimate is based on the item's profit and weight, and the rate of increase in the remaining travel time per unit of carried weight, Items with positive estimated gains are then evaluated exactly, in decreasing order.
+
+  \item \textbf{Item swaps:} (class~A only). A swap unpacks one packed item and packs one unpacked item.
+  The candidate pairs are those with a positive estimated change in the objective value $Z$ that respect the capacity, with at most 16 pairs for each unpacked item and 400,000 pairs in total.
+  They are checked exactly, in decreasing order of the estimate.
+  \item \textbf{Or-opt:} This move selects a segment of one to three consecutive cities, excluding city~1, and inserts it immediately before or after one of the 20 nearest \replaced[id=MAHDI]{neighbors}{neighbours} of the first or last \replaced[id=MAHDI]{city.}{city..}
+  The segment is reversed if necessary to make the corresponding end city adjacent to the \replaced[id=MAHDI]{neighbor}{neighbour} (Figure~\ref{fig:mmails_operators}c).
+  The descent scans the tour positions one by one.
+  At the first position where an improving move is found, it applies the best move starting at that position.
+  It then flips the items in the moved cities, one at a time, until none of these flips improves $Z$.
+  The scan then continues from the next position.
+  \item \textbf{Joint Or-opt:} (only if $n \le 5000$ and steps 1--3 of the round applied no move).
+  For each segment, the descent finds the Or-opt move with the largest change in $Z$ when applied to the tour alone, even if this change is negative.
+  It then tests up to 2000 of these moves in decreasing order of their changes in $Z$.
+  Each move is applied to a copy of the current solution, followed by flipping the items in the moved cities as in step~3.
+  The first copy that improves $Z$ replaces the current solution.
+\end{enumerate}
+ Each Or-opt scan resumes from the position where it stopped in the previous call.
+ In the first call after a kick, both scans first examine the positions within 20 positions before and after the part of the tour modified by the kick.
+
+\subsection{Packing Reconstruction (RECON)}
+\label{sec:mmails_recon}
+RECON builds new packing plans for the current tour with the greedy rule of \replaced[id=MAHDI]{Algorithm~\ref{alg:initial_packing}.}{Algorithm~\ref{alg:initial_packing},} Instead of $\lambda \in \{1, 2, 4\}$ used there, it uses 31 values of $\lambda$ from 0.1 to 100, spaced evenly on a logarithmic scale.
+One call of RECON forms up to 63 candidate solutions, in this order:
+\begin{itemize}
+  \item the current tour, packed with each of the 31 values of $\lambda$.
+  \item the reversed tour, packed with each of the 31 values of $\lambda$, the reversed tour starts at city~1 and visits the other cities in the opposite order.
+  \item the reversed tour with the packing plan that the current solution had when the call started.
+\end{itemize}
+The objective value of each candidate is computed exactly, if a candidate has a higher objective value than the current solution, it replaces the current solution at once.
+It also becomes the chain best if its objective value is higher than the chain best.
+A chain calls RECON in three cases:
+\begin{itemize}
+    \item On its initial solution.
+    \item At the end of the first cycle after each full minute since the chain started, that is, after 60, 120, 180, \dots{} seconds.
+    \item After two weak windows in a row.
+\end{itemize}
+A call is skipped if the current tour is identical to the tour used in the most recent RECON call that completed all 63 candidate solutions.
+The running time of RECON is limited in three ways:
+\begin{itemize}
+    \item All RECON calls of a chain together may use at most 20\,\% of the time given to the chain.
+    \item Each call may run for at most 20 seconds.
+    \item A call starts a new packing only if the time left for the call is more than twice the longest time that one packing has taken so far in the chain.
+\end{itemize}
+
+\subsection{Kick, Repair and Adaptation}
+\label{sec:mmails_kick}
+A kick replaces the current solution with a copy of the chain best and then changes the tour of this copy.
+It picks three random tour positions $a<b<c$ such that city~1 stays first and $c-a$ is smaller than the kick size.
+It then swaps the \replaced[id=MAHDI]{neighboring}{neighbouring} segments $B$ (positions $a$ to $b-1$) and $C$ (positions $b$ to $c-1$), so the tour $(A,B,C,D)$ becomes $(A,C,B,D)$ (Figure~\ref{fig:mmails_operators}d).
+The items of the cities in $B$ and $C$ are then packed again as in the segment repack, and the new plan is kept only if it \replaced[id=MAHDI]{increases}{increase} the objective value.
+The result of this kick \replaced[id=MAHDI]{is called the}{named as} \emph{kicked solution}, and the \emph{loss} of this kick is the objective value of the chain best minus that of the kicked solution.
+
+A repair phase then runs windows until the objective value of the current solution reaches the \emph{repair target} or until a weak stop.
+The repair target is the objective value of the chain best minus $0.01\,\%$ of $\max\bigl(|\text{objective value of the chain best}|,\ \text{total profit}\bigr)$.
+The repair is \emph{easy} if it reaches the target within the first 32 cycles, and \emph{hard} if it reaches the target later.
+A repair that ends at a weak stop is \emph{accepted} if at least 95\,\% of the loss has been won back and the remaining loss is at most 1\,\% of the chain best's absolute objective value, otherwise it is \emph{failed}.
+After an easy, hard or accepted repair, an improvement phase runs windows until a weak stop.
+After a failed repair, the next kick follows at once.
+
+The kick size, a number of cities, starts at $\lfloor n/8 \rfloor$, but at least 16.
+After a failed repair, it is halved and rounded down, but not below 16.
+The chain counts the easy repairs in a row that found no new chain best; any other repair resets the count to zero.
+When the count reaches two, the kick size is doubled, but not above $n-3$, and the count is reset to zero.
+
+
+\section{The MMAILS Algorithm}
+\label{sec:mmails_algorithm}
+This section describes the MMAILS algorithm as one full algorithm from start to end, and \replaced[id=MAHDI]{includes}{include} a short note \replaced[id=MAHDI]{on its}{about the algorithm} complexity and parameters.
+
+Algorithm~\ref{alg:mmails} describes one run of MMAILS.
+The $S$ is the current solution of a chain, $S^{b}$ is the chain best, and $S^{*}$ is the global best. Both $S^{b}$ and $S^{*}$ are updated whenever a better solution is found.
+Each chain has its own $S$, $S^{b}$, kick size, random number generator and RECON time.
+The $N$ chains of the exploration run one after another, each for $t = \lfloor (0.6B-g) / N \rfloor$ seconds, so the exploration takes at most $0.6B$ seconds. It ends earlier only if $n \ge 10{,}000$ and fewer than four initial tours were selected.
+In the continuation, the running time of chain $c$ is not reset: it continues from the end of the chain's exploration.
+\replaced[id=MAHDI]{The complexity of MMAILS is given in}{MMAILS complexity is in the} Table~\ref{tab:mmails_complexity}, and \replaced[id=MAHDI]{its parameters in Table~\ref{tab:mmails_parameters}.}{the parameters are in Table~\ref{tab:mmails_complexity}}
+
+\begin{algorithm}[htbp]
+\caption{MMAILS}
+\label{alg:mmails}
+\begin{algorithmic}[1]
+\Require TTP1 instance with $n$ cities; time budget $B$; random seed $\sigma$
+\Ensure global best solution $S^{*}$
+\State $\mathcal{S} \gets \Call{InitialTours}{\sigma}$ \Comment{Algorithm~\ref{alg:initial_tours}}
+\State $g \gets$ time since the start of the run \Comment{reading included}
+\If{$n < 10{,}000$}
+  \State $N \gets 12$; \ $t \gets (0.6B - g)/12$
+\Else
+  \State $N \gets |\mathcal{S}|$; \ $t \gets (0.6B - g)/4$
+\EndIf
+\For{$i \gets 1$ \textbf{to} $N$} \Comment{exploration}
+  \State $\sigma_i \gets \sigma$ if $i = 1$; otherwise $\sigma_i \gets (\sigma + 7919\,(i-1)) \bmod 2^{31}$
+  \State \Call{Chain}{$\mathcal{S}[((i-1) \bmod |\mathcal{S}|) + 1]$, $\sigma_i$, $t$}
+\EndFor
+\State $c \gets$ the chain with the highest $Z(S^{b})$ \Comment{continuation}
+\State RECON time of chain $c \gets 0.2\,(B-g) -{}$RECON time used by the other chains
+\State Continue chain $c$ with \Call{KickLoop}{$B$ seconds after the start of the run}
+\State \Return $S^{*}$
+\Statex
+\Procedure{Chain}{$S$, $\sigma_i$, $t$}
+  \State $S^{b} \gets S$; seed the random number generator with $\sigma_i$
+  \State Kick size $\gets \max(16, \lfloor n/8 \rfloor)$; RECON time $\gets 0.2\,t$
+  \State $S \gets \Call{RECON}{S}$
+  \State $S \gets \Call{StartPhase}{S}$ \Comment{until a weak stop or $t/2$ s}
+  \State \Call{KickLoop}{$t$ seconds after the chain started}
+\EndProcedure
+\Statex
+\Procedure{KickLoop}{\textit{timelimit}}
+  \While{the \textit{timelimit} is not reached}
+    \State $S \gets \Call{Kick}{S^{b}}$ \Comment{swap two \replaced[id=MAHDI]{neighboring}{neighbouring} segments}
+    \State $(S, o) \gets \Call{Repair}{S}$ \Comment{until the repair target or a weak stop}
+    \State Adapt the kick size to the outcome $o$
+    \If{$o \in \{\text{easy}, \text{hard}, \text{accepted}\}$}
+      \State $S \gets \Call{Improve}{S}$ \Comment{until a weak stop}
+    \EndIf
+  \EndWhile
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\section[Conclusion]{\addedcite{Conclusion}}
+\added[id=MAHDI]{This chapter described MMAILS, a multi-start iterated local search for TTP1. A run builds initial tours with CLK and packs them greedily, explores them with short chains, and continues the best chain until the time limit. Each chain combines 2-opt moves, item flips and segment repacking with the TTP descent, RECON and kicks whose size adapts to their outcome. The next chapter evaluates MMAILS on the 60 benchmark instances and compares it with the nine state-of-the-art algorithms and with Hexaly.}

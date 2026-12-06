@@ -1,0 +1,78 @@
+\chapter{Data Statement and Ethics Documentation}
+
+\added[id=MAHDI]{\textbf{Data.} The 60 benchmark instances used in this thesis belong to the public benchmark library of \citet{polyakovskiy2014comprehensive}, and the values of the nine state-of-the-art algorithms are taken from their published papers, as described in Chapter~\ref{ch:chapter_04}. No personal data were collected or used, and no human participants were involved in this research.
+The 600 small instances of Section~\ref{sec:gurobi} are those of} \addedcite{\citet{khemakhem2027lean}}\added[id=MAHDI]{. They are available, with the generator of the toy instances, at} \addedcite{\url{https://github.com/makopt/ttp_leg_git}}\added[id=MAHDI]{.}\comment[id=MAHDI]{Please state where the code and the results of MMAILS are available, and attach any ethics form required by PSAU.}
+
+\added[id=MAHDI]{\textbf{Literature tables.} Tables~\ref{tab:approaches} and~\ref{tab:variants} summarize the solution approaches and the variants of the TTP reviewed in Chapter~\ref{ch:chapter_02}.}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the solution approaches to the TTP.}
+\label{tab:approaches}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Family & Published paper & How the tour and the packing interact & Largest instance & Time per run \\
+\midrule
+Exact and approximation &
+\citet{wu2017exact}, \citet{kapancioglu2026formulations} &
+Both are decided together and solved to optimality &
+20 cities, two instances with more than 50 nodes &
+86,400~s, 14,400~s \\
+Constructive and greedy &
+S5~\citep{faulkner2015approximate}  &
+Tour first, then items scored and packed along the fixed tour &
+85,900 cities &
+600~s \\
+Single-solution &
+CoSolver2B~\citep{el2015cosolver2b}, RWS~\citep{zhang2021solving}, SAVI~\citep{nguyen2023simulated}  &
+Tour moves and packing moves alternated, or joined in one \replaced[id=MAHDI]{neighborhood}{neighbourhood}~\citep{el2017local} &
+33,810 cities &
+600~s \\
+Population-based &
+MATLS~\citep{mei2014improving}, MMAS~\citep{wagner2016stealing} &
+Operators change both parts, the TTP is solved as a whole &
+33,810 cities &
+600~s \\
+Cooperative and coordination &
+CoSolver~\citep{bonyadi2014socially}, CoCo+~\citep{namazi2023solving} &
+Separate solvers that exchange information, or the packing changed together with the tour &
+33,810 cities &
+600~s \\
+Hyper-heuristics &
+GPHS*~\citep{el2018hyperheuristic}, HSEDA~\citep{martins2017hseda} &
+A search over combinations of tour and packing heuristics &
+783 cities &
+600~s \\
+Learning-based &
+ReinforceNS~\citep{wu2024reinforcens}, CoEvo-AHD~\citep{llm2026cocoheuristic} &
+A learned model guides the moves, or an LLM writes route and selection operators &
+33,810 cities &
+600~s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Characteristics of the TTP variants.}
+\label{tab:variants}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Characteristic & TTP1 & PWT & TTP2 & MTTP & DTTP & ThOP & TTPTW & CCTTP \\
+\midrule
+Fixed route & -- & \checkmark & -- & -- & -- & -- & -- & -- \\
+All cities visited & \checkmark & \checkmark & \checkmark & -- & \checkmark & -- & \checkmark & \checkmark \\
+Several thieves & -- & -- & -- & \checkmark & -- & -- & -- & -- \\
+Time windows & -- & -- & -- & -- & -- & -- & \checkmark & -- \\
+Time limit & -- & -- & -- & -- & -- & \checkmark & -- & -- \\
+Rent for travel time & \checkmark & \checkmark & -- & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
+Two objectives & -- & -- & \checkmark & -- & \checkmark & -- & -- & -- \\
+Changes over time & -- & -- & -- & -- & \checkmark & -- & -- & -- \\
+Stochastic weights & -- & -- & -- & -- & -- & -- & -- & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+

@@ -1,0 +1,34 @@
+\chapter*{Conclusion and Future Work}
+\addcontentsline{toc}{chapter}{Conclusion and Future Work}
+\markboth{Conclusion and Future Work}{Conclusion and Future Work}
+
+\added[id=MAHDI]{This thesis studied the single-objective traveling thief problem (TTP1), in which the tour of the thief and its packing plan are coupled through a speed that decreases with the carried weight, so that the problem cannot be solved by solving the TSP and the KP separately.
+Two general solvers were first tested, with a mixed-integer programming model solved with Gurobi (Section~\ref{sec:gurobi}) and a list-based model solved with Hexaly (Section~\ref{sec:hexaly}).
+The thesis then proposed MMAILS (Chapter~\ref{ch:chapter_03}), a multi-start iterated local search that builds initial tours with Chained Lin--Kernighan, packs them greedily, explores them with short chains of local search, TTP descent, RECON and adaptive kicks, and continues the most successful chain until the time limit.
+MMAILS was evaluated on 60 benchmark instances of}~\addedcite{\citet{polyakovskiy2014comprehensive}} \added[id=MAHDI]{with 76 to 33,810 cities, with ten runs of 600 seconds on each instance, and compared with nine state-of-the-art algorithms and with Hexaly (Chapter~\ref{ch:chapter_04}).}
+
+\added[id=MAHDI]{The experiments with the solvers confirm that exact methods do not scale to the TTP.
+Within 600 seconds, Gurobi proved its solution optimal for its linearized model on all 120 instances with 11 cities, on 44 of the 120 instances with 21 cities, on one instance with 31 cities, and on none of the instances with 41 and 51 cities, while the median MIP gap of the unproven instances rose from 6.93\,\% with 21 cities to above 100\,\% with 51 cities (Section~\ref{sec:results_solvers}).
+Hexaly found a solution at least as good as that of Gurobi on all 600 small instances, but it is not competitive on the benchmark, since its mean objective was negative on 41 of the 60 instances, and it had the lowest value of the eleven algorithms on most of them.}
+
+\added[id=MAHDI]{MMAILS, in contrast, is competitive with the state of the art.
+It obtained the higher mean value on more than half of the 60 instances against seven of the nine state-of-the-art algorithms, from 37 instances against CS2SA to 56 against MATLS, with positive mean margins from $+0.95$\,\% against S5 to $+4.64$\,\% against CS2SA* (Table~\ref{tab:results_head_to_head}), and it has the third lowest mean rank (4.50), after CoCo (2.47) and CoCoP (2.80).
+These two algorithms remain stronger. MMAILS obtained the higher value on only 13 instances against CoCoP and 11 against CoCo, with mean margins of $-1.02$\,\% and $-1.11$\,\%, negative in all three categories.
+The gains of MMAILS depend on the category of the instance. They are largest in category A, up to $+9.25$\,\% against SAVI, while in category C all mean margins lie between $-1.40$\,\% and $+1.08$\,\% (Figure~\ref{fig:results_gains_losses}).
+MMAILS is also stable. The relative standard deviation of its ten runs has a mean of 0.80\,\% over the 60 instances and exceeds 2\,\% on only three instances, all in category B.
+The best of its ten runs exceeds the best-known solution on 22 of the 60 instances (Table~\ref{tab:results_bks}), and all 600 runs were confirmed by an independent checker.}
+
+\added[id=MAHDI]{These results have several limitations.
+The nine state-of-the-art algorithms were not run again, since their values are the published means obtained by their authors on their own machines, and the published values of CS2SA and MA2B were computed with distances rounded differently from the benchmark definition.
+Only mean values were compared, and no statistical significance test was applied to the differences between the algorithms.
+The experiments cover 60 of the 9,720 instances of the benchmark library.
+The Gurobi model uses a piecewise-linear approximation of the travel time, so a solution proven optimal for this model is not necessarily optimal for the TTP, and Hexaly computes no bound for its model.
+Finally, many parameters of MMAILS (Table~\ref{tab:mmails_parameters}) were set empirically, and their individual contribution was not measured by an ablation study.}
+
+\added[id=MAHDI]{Several directions follow from this work.
+The two algorithms that outperform MMAILS, CoCo and CoCoP, change the packing plan together with each 2-opt move, and adding such a coordination heuristic to the local search of MMAILS is the most direct way to close the remaining gap.
+Since the margins of MMAILS are smallest in category C, which has ten items per city and a large knapsack, packing operators that scale better with the number of items should be studied for this category.
+The comparison should be completed with statistical tests over the 60 instances, with an ablation study of the main components of MMAILS (multi-start, TTP descent, RECON and adaptive kicks), and with a systematic tuning of its parameters.
+MMAILS should also be tested on more instances of the benchmark library, with the strongest state-of-the-art algorithms run again on the same machine where their code is available.
+Finally, the structure of MMAILS can be adapted to the variants of the TTP reviewed in Section~\ref{sec:variants}, such as the TTP with time windows and the chance-constrained TTP.}
+\added[id=MAHDI]{The next step is a journal paper on MMAILS. This paper will take into account LARC, which was published during the writing of this thesis}~\addedcite{\citep{chebil2026load}}\added[id=MAHDI]{, both as a stronger algorithm to compare with and as a source of operators, since its coordinated 2-opt with repacking is the kind of coordination that MMAILS lacks. It will also use the corrected renting rates of the instance dsj1000 in category A}~\addedcite{\citep{alanazi2026unmasking}}\added[id=MAHDI]{.}

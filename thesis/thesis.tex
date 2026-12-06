@@ -1,0 +1,63 @@
+% =====================================================================
+% thesis.tex -- the only file to compile
+%
+% Choose the version on the next line, then compile this file:
+%   clean   -> thesis_clean.pdf   (all changes applied, no marks)
+%   markup  -> thesis_markup.pdf  (old text struck in red, new text in green)
+% The PDF is written next to this file. Its name is set by latexmkrc,
+% which reads this line (see README.md).
+% =====================================================================
+\providecommand{\thesisversion}{markup} %Use "markup" to see changes marked up in the PDF, "clean" to see the final version.
+
+% ---------------------------------------------------------------------
+\edef\thesisversionchosen{\thesisversion}
+\edef\thesisversionmarkup{markup}
+\newif\ifmarkup
+\ifx\thesisversionchosen\thesisversionmarkup \markuptrue \else \markupfalse \fi
+
+\documentclass[12pt]{report}
+
+\input{config/preamble}
+\input{config/markup}
+\input{config/metadata}
+
+\begin{document}
+
+%--------------------------------------------------------------------- front matter
+\input{frontmatter/titlepage}
+\pagenumbering{roman}
+\input{frontmatter/declaration}
+\input{frontmatter/acknowledgements}
+\input{frontmatter/abstract}
+
+\newpage
+\tableofcontents
+\newpage
+\listoftables
+\newpage
+\listoffigures
+\newpage
+\input{frontmatter/abbreviations}
+\newpage
+
+%--------------------------------------------------------------------- main matter
+\input{chapters/00_introduction}
+\input{chapters/01_traveling_thief_problem}
+\input{chapters/02_literature_review}
+\input{chapters/03_methodology}
+\input{chapters/04_experimental_results}
+\input{chapters/05_conclusion}
+
+%--------------------------------------------------------------------- appendices
+\appendix
+\input{appendices/A_additional_results}
+\input{appendices/B_mathematical_details}
+\input{appendices/C_data_and_ethics}
+
+%--------------------------------------------------------------------- references
+\printbibliography[
+    heading=bibintoc,
+    title={References}
+]
+
+\end{document}

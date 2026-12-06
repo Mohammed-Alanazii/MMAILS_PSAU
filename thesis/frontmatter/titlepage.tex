@@ -1,0 +1,38 @@
+% Title page: flexible spacing (\vfill) keeps it on a single page
+% whatever the length of the title.
+\begin{titlepage}
+    \centering
+    \thispagestyle{empty}
+
+    \includegraphics[width=0.28\textwidth]{figures/branding/psau_logo}
+
+    \vspace{0.6cm}
+    {\scshape\large \thesiscollege\par}
+    {\scshape\large \thesisdepartment\par}
+
+    \vfill
+    {\LARGE\bfseries \replaced[id=MAHDI]{\thesistitle}{THESIS TITLE}\par}
+
+    \vfill
+    {\large Master Research Project\par}
+    \vspace{0.4cm}
+    Submitted in partial \replaced[id=MAHDI]{fulfillment}{fulfilment} of the requirements for the degree of\par
+    \vspace{0.2cm}
+    {\large \thesisdegree\par}
+
+    \vfill
+    by\par
+    \vspace{0.3cm}
+    {\large \replaced[id=MAHDI]{\studentone}{Student 1 Full Name}\par}
+    {\large \replaced[id=MAHDI]{\studenttwo}{Student 2 Full Name}\par}
+    {\large \deleted[id=MAHDI]{Student 3 Full Name}\par}
+
+    \vfill
+    Supervised by\par
+    \vspace{0.3cm}
+    {\large \replaced[id=MAHDI]{\thesissupervisor}{Supervisor Name, Designation}\par}
+
+    \vfill
+    {\thesisuniversity\par}
+    {\replaced[id=MAHDI]{\thesisdate}{Month, Year}\par}
+\end{titlepage}

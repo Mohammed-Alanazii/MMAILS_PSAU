@@ -1,0 +1,107 @@
+% =====================================================================
+% preamble.tex -- packages, layout and numbering (shared by all versions)
+% =====================================================================
+
+
+\usepackage[top=25mm, bottom=25mm, left=25mm, right=25mm]{geometry}
+
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue, filecolor=blue}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{tocloft}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+
+\usepackage[
+    backend=biber,
+    style=authoryear,   % author-year citations: \citep -> (Mei et al. 2014),
+    sorting=nyt,        %                       \citet -> Mei et al. (2014)
+    natbib=true,        % provides \citet and \citep
+    maxcitenames=2,
+    maxbibnames=99,
+    uniquename=false,
+    uniquelist=false,
+    dashed=false,
+    bibencoding=utf8,
+    texencoding=ascii   % biber writes accents as LaTeX macros (e.g. Bela\"{\i}d)
+]{biblatex}
+
+\addbibresource{bibliography/references.bib}
+
+% Make the whole citation (author and year) one link, so the author name is
+% blue too, in both \citet and \citep.
+\DeclareFieldFormat{citehyperref}{%
+  \DeclareFieldAlias{bibhyperref}{noformat}%
+  \bibhyperref{#1}}
+\DeclareFieldFormat{textcitehyperref}{%
+  \DeclareFieldAlias{bibhyperref}{noformat}%
+  \bibhyperref{#1\ifbool{cbx:parens}{\bibcloseparen\global\boolfalse{cbx:parens}}{}}}
+\savebibmacro{cite}
+\savebibmacro{textcite}
+\renewbibmacro*{cite}{%
+  \printtext[citehyperref]{\restorebibmacro{cite}\usebibmacro{cite}}}
+\renewbibmacro*{textcite}{%
+  \ifboolexpr{
+    ( not test {\iffieldundef{prenote}} and test {\ifnumequal{\value{citecount}}{1}} )
+    or
+    ( not test {\iffieldundef{postnote}} and test {\ifnumequal{\value{citecount}}{\value{citetotal}}} )
+  }{\DeclareFieldAlias{textcitehyperref}{noformat}}{}%
+  \printtext[textcitehyperref]{\restorebibmacro{textcite}\usebibmacro{textcite}}}
+
+\usepackage[nottoc,numbib]{tocbibind}
+
+\onehalfspacing
+
+\setlength{\headheight}{14.5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\fancyhead[L]{\nouppercase{\leftmark}}
+
+% Section numbering: report-class defaults (chapter.section.subsection).
+
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+
+\newcommand{\centeredchapter}[1]{%
+  \chapter*{\centering #1}%
+  \addcontentsline{toc}{chapter}{#1}%
+}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+
+% ---------------------------------------------------------------------
+% Page breaking: no single lines stranded at the top or bottom of a page,
+% and figures/tables share pages with text instead of sitting alone on
+% half-empty float pages.
+% ---------------------------------------------------------------------
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% Bibliography: single-spaced entries with half a line between them.
+\AtBeginBibliography{\setstretch{1.0}}
+\setlength{\bibitemsep}{0.5\baselineskip}

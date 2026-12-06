@@ -1,0 +1,16 @@
+\centeredchapter{Abstract}
+\markboth{Abstract}{Abstract}
+In real world problems \replaced[id=MAHDI]{such as}{e.g.} last mile delivery, waste \replaced[id=MAHDI]{collection}{collection,} and postal collection, the route of \added[id=MAHDI]{the} vehicle and the \replaced[id=MAHDI]{weight of the packages}{package weight interdependently} affect each other.
+The \replaced[id=MAHDI]{traveling}{travelling} thief problem (TTP) is \added[id=MAHDI]{an} NP-hard problem that combines the knapsack problem (KP) and the \replaced[id=MAHDI]{traveling}{travelling} salesman problem (TSP). The thief \replaced[id=MAHDI]{must}{need to} visit every city once
+and pick up items in \replaced[id=MAHDI]{a rented knapsack,}{knapsack with rent rate} and travels more slowly as the load grows. Exact methods \replaced[id=MAHDI]{cannot}{can't} scale to \replaced[id=MAHDI]{such coupled}{this coupling} problems.
+In our \replaced[id=MAHDI]{experiments, the MIP solver Gurobi proved optimality on all}{experiment Gurobi (MIP solver) and Hexaly (Hybrid solver) had proven the optimal solutions for} 120 instances with 11 \replaced[id=MAHDI]{cities, but only on 44 of the 120 instances with 21 cities, on one instance with 31 cities, and on}{cities but} none of the 240 instances with \deleted[id=MAHDI]{31 ,} 41 or 51 cities within the time budget, \replaced[id=MAHDI]{and the hybrid solver Hexaly proved no solution optimal, while the}{While} benchmark instances \replaced[id=MAHDI]{have}{are} up to \replaced[id=MAHDI]{33,810}{33810} cities.
+This thesis \replaced[id=MAHDI]{proposes MMAILS, a multi-start}{proposed MMAILS an algorithm based on} iterated local search (ILS) \replaced[id=MAHDI]{algorithm that builds its initial solutions
+with the}{with multi start, build an intial solution
+using} Chained Lin-Kernighan (CLK) \replaced[id=MAHDI]{heuristic for the}{heuristics algorithm for} TSP and \added[id=MAHDI]{a} greedy algorithm for \replaced[id=MAHDI]{the KP, and}{KP,} then improves the route and the packing iteratively \replaced[id=MAHDI]{with}{using} a set of \replaced[id=MAHDI]{moves, a}{movments,} deeper descent \replaced[id=MAHDI]{search,}{search and} adaptive perturbation,
+exact move evaluation and regular \replaced[id=MAHDI]{repacking.}{packing.} \replaced[id=MAHDI]{MMAILS was}{The MMAILS algorithms has been} evaluated on 60 benchmark instances \replaced[id=MAHDI]{with 76 to 33,810}{start from 76 cities up to 33810} cities, with 10 different seeds for each \replaced[id=MAHDI]{instance and a}{instances and} time budget of 600 seconds, against
+9 \replaced[id=MAHDI]{state-of-the-art (SOTA)}{state-of-the-art(SOTA)} algorithms. \replaced[id=MAHDI]{MMAILS shows good}{The MMAILS algorithm shows very good results} and robust \replaced[id=MAHDI]{performance. It outperforms}{performances, outperforming} 7 of the SOTA algorithms \replaced[id=MAHDI]{on most instances, remains within about 1.1 percent on average of}{and competitive with} the other 2 SOTA algorithms, \replaced[id=MAHDI]{and has a mean run-to-run relative standard deviation}{with average run-to-run variance} of
+0.8 percent.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} \replaced[id=MAHDI]{traveling}{travelling} thief problem, iterated local search, metaheuristics, greedy algorithm, CLK.
+

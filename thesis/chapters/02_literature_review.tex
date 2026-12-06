@@ -1,0 +1,280 @@
+\chapter{Literature Review}
+\label{ch:chapter_02}
+
+This chapter reviews the literature on the TTP. Section~\ref{sec:approaches} gives an overview of the approaches that have been used to solve the TTP from 2013 to 2026, grouped into \replaced[id=MAHDI]{seven}{eight} families, and ends with a table that \replaced[id=MAHDI]{summarizes}{summarises} them. 
+Section~\ref{sec:variants} describes the variants of the TTP and compares them in a table. 
+Section~\ref{sec:sota} describes the nine state-of-the-art algorithms that MMAILS is compared with in this thesis.
+
+\section{Solution Approaches}
+\label{sec:approaches}
+In the past few years, many approaches have been proposed for the TTP. This section \replaced[id=MAHDI]{groups}{introduced} them into seven \replaced[id=MAHDI]{families, as shown in Fig.~\ref{fig:taxonomy}, which are}{families as show in Fig~\ref{fig:taxonomy}}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_taxonomy.pdf}
+  \caption[The approaches families of TTP]{The seven families of solution approaches to the TTP reviewed in this section, with
+  examples of the methods in each family.}
+  \label{fig:taxonomy}
+\end{figure}
+\replaced[id=MAHDI]{exact}{Exact} and approximation methods, constructive and greedy heuristics, single-solution metaheuristics, population-based metaheuristics, cooperative and coordination methods, hyper-heuristics, and learning-based methods. 
+Each family is described in turn, and Table~\ref{tab:approaches} \replaced[id=MAHDI]{summarizes}{summarises} them at the end of the section. The nine algorithms that MMAILS is compared \replaced[id=MAHDI]{with are described}{will describes them} in detail \added[id=MAHDI]{in} Section~\ref{sec:sota}.
+
+\subsection{Exact and Approximation Methods}
+The first exact \replaced[id=MAHDI]{methods targeted the PWT,}{method developed was targeting the PWT} which is a variant of \added[id=MAHDI]{the} TTP with a fixed \replaced[id=MAHDI]{tour (Section~\ref{sec:variants}).}{tour~\ref{sec:variants}.}
+\citet{polyakovskiy2015packing} showed that the PWT is NP-hard, with and without the capacity constraint, and solved it with a pre-processing scheme and with exact and approximate mixed integer programming (MIP), \added[id=MAHDI]{and} the approximate MIP often gave near-optimal results in far less time.
+\citet{neumann2019fully} then gave an exact dynamic programming approach for the PWT and a fully polynomial time approximation scheme (FPTAS).
+\citet{wu2017exact} proposed three exact \replaced[id=MAHDI]{methods}{method} to solve the TTP, \deleted[id=MAHDI]{the algorithms} based on dynamic \replaced[id=MAHDI]{programming (DP), branch and bound (BnB)}{programming(DP), branch \& bound(BnB)} and constraint \replaced[id=MAHDI]{programming (CP).}{programming(CP).} They solved instances with \deleted[id=MAHDI]{size range from} 5 to 20 cities and \replaced[id=MAHDI]{compared}{compare} these results \replaced[id=MAHDI]{with}{the} SOTA heuristics \replaced[id=MAHDI]{such as MA2B.}{e.g. (MA2B).}
+ \citet{kapancioglu2026formulations} proposed a new formulation based on mixed integer \replaced[id=MAHDI]{linear}{liner} programming (MILP) and an exact algorithm, \added[id=MAHDI]{and} their formulation \replaced[id=MAHDI]{found 15 new optimal solutions}{achieve new 15 optimal solution} on benchmark instances with \deleted[id=MAHDI]{size} up to 50 cities.
+\citet{eube2026effective} studied the tour part of the TTP with a fixed packing knapsack as a weighted \replaced[id=MAHDI]{TSP.}{TSP,} They gave an $O(n^2)$ dynamic \replaced[id=MAHDI]{programming (DP)}{programming(DP)} algorithm for the path metric, \deleted[id=MAHDI]{which} proved that the problem is NP-hard on a star metric, and gave approximation algorithms for the star and general metrics.
+
+\subsection{Constructive and Greedy Heuristics}
+\replaced[id=MAHDI]{Most}{The majority of} algorithms based on constructive heuristics \replaced[id=MAHDI]{first}{are usually try to} solve the tour and \replaced[id=MAHDI]{then build}{followed by} the packing plan. 
+\deleted[id=MAHDI]{Starting at 2014,} \citet{polyakovskiy2014comprehensive} proposed the Simple Heuristic (SH), \replaced[id=MAHDI]{which gives}{that is give} each item a score based on its profit minus \replaced[id=MAHDI]{its rent,}{the rent rate which helps} to estimate \replaced[id=MAHDI]{which}{what} items to pack on the given tour. \replaced[id=MAHDI]{Moreover,}{Moreover} they tested a random local search (LS) and \added[id=MAHDI]{an} evolutionary algorithm.
+\citet{faulkner2015approximate} \replaced[id=MAHDI]{changed the score of}{change how to scored} each item by dividing its profit \replaced[id=MAHDI]{by}{on} its weight times its distance to the end of the tour, and built the heuristics \deleted[id=MAHDI]{named} S1 to S5 and C1 to \replaced[id=MAHDI]{C6, which apply this packing strategy to}{C6 they use} Chained Lin-Kernighan (CLK) \replaced[id=MAHDI]{tours,}{tours on this packing strategy ,} with or without further bit-flip and insertion \replaced[id=MAHDI]{operators.}{operators,} S5 simply repeats this until the time \replaced[id=MAHDI]{limit}{is end}.
+\citet{gupta2015greedy} proposed two greedy heuristics, \deleted[id=MAHDI]{named these two heuristics as} G1 and G2, \replaced[id=MAHDI]{which}{they} use Lin-Kernighan (LK) to find the shortest \replaced[id=MAHDI]{tour. G1 then packs}{tour, Then G1 pack} the items by profit-to-weight \replaced[id=MAHDI]{ratio,}{ratio} and G2 delays the packing of the items so that the thief \deleted[id=MAHDI]{will keep} travels at full speed as long as \replaced[id=MAHDI]{possible. Both algorithms}{possible, Both algorithm} outperformed Simple Heuristic (SH).
+\citet{don2026greedy} proposed new greedy reward functions for the PWT, combined them in a hyper-heuristic framework, and adapted them to the chance-constrained PWT with stochastic weights.
+
+\subsection{Single-Solution Metaheuristics}
+\replaced[id=MAHDI]{Single-solution metaheuristics improve a}{The single-solution based meatheuristics has improved the} TTP solution \replaced[id=MAHDI]{with}{by using} operators that \replaced[id=MAHDI]{perform moves}{performs movements} on the tour \replaced[id=MAHDI]{and the packing plan, which leads to better}{permutation and packing plan which lead to get butter} results.
+\added[id=MAHDI]{The CoSolver2B of} \citet{el2015cosolver2b} \replaced[id=MAHDI]{builds}{CoSolver2B starts} the initial tour \replaced[id=MAHDI]{with}{by} Lin-Kernighan (LK) and then \replaced[id=MAHDI]{uses a}{use} 2-opt operator \replaced[id=MAHDI]{on}{to move} the tour \replaced[id=MAHDI]{and a}{edges with} bit-flip operator \replaced[id=MAHDI]{on the packing plan}{to change items on packing}.
+\replaced[id=MAHDI]{In}{Additionally in} 2017, \citet{el2017local} then combined the two \replaced[id=MAHDI]{neighborhoods into one. JNB}{neighborhood into one,JNB} combines swaps of two adjacent cities with one-bit-flips, and J2B combines 2-OPT with one-bit-flips.
+Likewise, their algorithm \replaced[id=MAHDI]{CS2SA combines}{used simulated annealing with} hill climbing \replaced[id=MAHDI]{with simulated annealing~}{named (CS2SA)~}\citep{el2016population}, \replaced[id=MAHDI]{while}{While} CS2SA* and CS2SA-R are \replaced[id=MAHDI]{later versions that use steepest-ascent}{another versions used steepest ascent} hill climbing \deleted[id=MAHDI]{instead} with simulated annealing~\citep{el2018efficiently}.
+Moreover, other methods and algorithms focus on the tour of the TTP.
+\citet{nieto2018guided} added a guided local search (GLS) to the tour stage of the CoSolver framework, because the simple tour search of earlier methods depends strongly on the initial tour.
+\citet{araujo2018novel} combined a greedy \replaced[id=MAHDI]{randomized}{randomised} adaptive search procedure (GRASP) with a list-constrained variable neighborhood descent that runs on \replaced[id=MAHDI]{a GPU instead of a CPU}{(GPU) instead (CPU)}.
+\citet{maity2020efficient} built the packing plan on a Chained Lin-Kernighan (CLK) tour with a new item score and improved it by bit-flips.
+\citet{ali2021novel} used the Lin-Kernighan heuristic for the tour after a random initial packing, and then applied a modified simulated annealing.
+\replaced[id=MAHDI]{Later,}{Later on} \citet{zhang2021solving} proposed \replaced[id=MAHDI]{RWS, which uses}{an algorithm (RWS), which use} a score that increases the \replaced[id=MAHDI]{effect of an}{of sn} item's weight and picks the items in reverse order along the full tour.
+Finally, SAVI combines simulated annealing with a vertex insertion move that is evaluated efficiently by dynamic programming~\citep{nguyen2023simulated}.
+
+\subsection{Population-Based Metaheuristics}
+\citet{mei2014improving} proposed \replaced[id=MAHDI]{MATLS, a}{an algorithm (MATLS) that used} memetic algorithm with \added[id=MAHDI]{a} two-stage local \replaced[id=MAHDI]{search (LS)}{searc(LS)} instead of \replaced[id=MAHDI]{a single local search,}{one local search} to reduce the complexity \deleted[id=MAHDI]{issues} that local search \replaced[id=MAHDI]{faces on}{fave for} large instances.
+\citet{el2016population} proposed \replaced[id=MAHDI]{MA2B,}{(MA2B), which} a memetic algorithm \added[id=MAHDI]{that} uses three operators, \added[id=MAHDI]{which are} 2-opt for the tour, bit-flip for the \replaced[id=MAHDI]{packing plan and an MPX-based crossover}{pack and MPX-based crossover operators}.
+A number of evolutionary algorithms handle both the tour and the packing plan simultaneously.
+\citet{lourencco2016evolutionary} evolve both the tour and the packing plan together.
+On the other hand, the Multi Component Genetic Algorithm (MCGA) of \citet{vieira2017genetic} \replaced[id=MAHDI]{uses}{use} Chained Lin-Kernighan (CLK) for \added[id=MAHDI]{the} initial tour and evolves both components using crossover and mutation.
+\citet{alharbi2018hybrid} proposed a Genetic Algorithm with Tabu Search (GATS) in which all operators are applied to both components.
+\citet{moeini2017hybrid} used a similar approach of a Genetic Algorithm combined with Local Search and Variable \replaced[id=MAHDI]{Neighborhood}{Neighbourhood} Search.
+\citet{strzezek2015divergene} proposed diverGene, a new population control operator to maintain diversity, and tested it on the KP, TSP and TTP.
+Differential Evolution has also been extended to address the TTP using a different mapping from the real to the discrete space~\citep{ali2019novel}. 
+Recently, a more sophisticated repair and mapping mechanism that captures the interdependency between the two components was proposed to allow this method to evolve one component and set the other appropriately~\citep{ali2020differential}.
+Swarm intelligence has also been \replaced[id=MAHDI]{used.}{implemented,} \addedcite{\citet{wagner2016stealing}} \added[id=MAHDI]{applied the} MAX-MIN Ant System \deleted[id=MAHDI]{was used by Wagner,} with the focus shifted to \replaced[id=MAHDI]{good}{better} TTP tours instead of TSP tours, \replaced[id=MAHDI]{and it}{It} outperformed the state of the art for instances with up to 250 cities and 2000 items.  
+\citet{zouari2019new} proposed three versions of \added[id=MAHDI]{an} ant colony \replaced[id=MAHDI]{algorithm, which are}{algorithm} centralized, dynamic and distributed.
+\citet{zhang2025two} classify the items first and then use a greedy ant colony method to move the cities of these items \replaced[id=MAHDI]{to}{at} the end of the tour. 
+\citet{tran2026integrating}, on the other hand, build the initial tour using ant colony optimization and then use simulated annealing with restart to further optimize the tour and the packing plan.
+\citet{alharbi2018design} used \added[id=MAHDI]{an} artificial bee colony algorithm to solve \replaced[id=MAHDI]{the TTP}{TTP problems} in an interdependent way. 
+Furthermore, \replaced[id=MAHDI]{FECOIMO,}{(FECOIMO)} a five element cycle optimization algorithm with incorporated mutation operators, outperformed five other metaheuristics for 39 TTP instances \citep{xiang2024five}.
+
+\subsection{Cooperative, Decomposition and Coordination Methods}
+This family of approaches solves the two sub-problems separately with different components that communicate with each other.
+CoSolver is one such \replaced[id=MAHDI]{approach,}{approach} proposed by \citet{bonyadi2014socially}\replaced[id=MAHDI]{, who compared}{ and compares} it with a heuristic method that first solves the tour and then solves the packing.
+\citet{mei2016investigation} also came to the conclusion that the non-linearity of the objective function of the TTP prevents it from being divided into independent \replaced[id=MAHDI]{sub-problems.}{sub-problems,} They compared a memetic algorithm that solves the TTP as a whole with cooperative co-evolution, where the two sub-problems are solved separately and information is exchanged \replaced[id=MAHDI]{between them}{with each other} in each iteration, and found the former to outperform the latter.  
+\citet{przybylek2018decomposition} also proposed various other decomposition based methods to solve the TTP as a whole with respect to different hard constraints.
+\citet{beham2015optimization} focused on integrating sub-problem algorithms into a complete solver.
+\citet{karder2017solving} used a different approach based on optimization networks.
+\citet{namazi2019cooperative} instead moved to a fully coordinated \replaced[id=MAHDI]{approach.}{approach,} Their solver CoCo extends 2-OPT to allow entire elements of the packing plan to change with the tour. In particular, if one or more segments of the tour are reversed, it is possible to replace less profitable items with more profitable items.
+A similar idea is used in the profit-guided coordination heuristic (PGCH)~\citep{namazi2019profit}.
+Moreover, \added[id=MAHDI]{in} a new version of their work, \deleted[id=MAHDI]{currently} presented in this thesis as CoCo+, they showed that \replaced[id=MAHDI]{simple human designed}{simple, human designed,} coordination heuristics together with local \replaced[id=MAHDI]{search}{search,} outperformed existing solvers on benchmark instances~\citep{namazi2023solving}.
+\added[id=MAHDI]{During the writing of this thesis,} \addedcite{\citet{chebil2026load}} \added[id=MAHDI]{published LARC, which combines a packing that accounts for the carried load, a coordinated 2-opt with repacking and racing.}
+
+\subsection{Hyper-Heuristics}
+In \replaced[id=MAHDI]{hyper-heuristics,}{Hyper-Heuristics} the search \replaced[id=MAHDI]{operates on}{operate and work on the} heuristics rather \replaced[id=MAHDI]{than on solutions. It selects one heuristic}{on the solutions, simply it is focus on selecting one heuristics} from a fixed set and \replaced[id=MAHDI]{applies}{apply} it to the current solution.
+\citet{mei2015heuristic} used genetic programming to evolve the gain and picking functions of the item-picking stage of a two-stage memetic algorithm.
+HSEDA uses an estimation of distribution algorithm with a surrogate model to select good combinations of predefined heuristics~\citep{martins2017hseda}.
+GPHS*, on the other hand, performs this selection online using genetic programming~\citep{el2018hyperheuristic}.
+\citet{ali2020hyper} applied four single-point selection hyper-heuristics, while \citet{rodriguez2023sequence} proposed a sequence-based hyper-heuristic, an array of operators that either move to a new city or pick an item in the current city.
+
+\subsection{Learning-Based and LLM-Based Methods}
+Machine learning \deleted[id=MAHDI]{algorithms} has been used to guide \replaced[id=MAHDI]{different TTP methods towards}{the TTP different method to find} better solutions.
+\citet{namazi2020surrogate} trained a model based on support vector regression (SVR) which \replaced[id=MAHDI]{helps}{help} to filter out the tours \added[id=MAHDI]{that} are not good enough to produce \added[id=MAHDI]{a} good TTP solution.
+\citet{ni2024leveraging} used symbolic regression to \replaced[id=MAHDI]{analyze}{analysis} the search space and learn the features of \deleted[id=MAHDI]{the} near-optimal packing \replaced[id=MAHDI]{plans, which are then}{plan, which will be} used as initial \replaced[id=MAHDI]{solutions of a}{solution for} genetic algorithm.
+\citet{wu2024reinforcens} proposed \replaced[id=MAHDI]{ReinforceNS, a}{(ReinforceNS) which is} multi-start neighborhood search guided by reinforcement learning \replaced[id=MAHDI]{(RL).}{(RL),} Benchmarked on the same 60 instances as this thesis (76 to \replaced[id=MAHDI]{33,810}{33810} cities) and \added[id=MAHDI]{with} the same time \replaced[id=MAHDI]{budget (600}{budget(600} seconds), it outperformed \deleted[id=MAHDI]{some} other algorithms \replaced[id=MAHDI]{such as}{e.g.} S5 and MATLS.
+For the TTP with a drone, \citet{murjani2026drive} trained an attention-based deep reinforcement learning policy that builds an initial solution for a short simulated annealing run.
+Large language models (LLMs) have also been used to \replaced[id=MAHDI]{design heuristics. CoEvo-AHD uses}{help heuristics algorithms, (CoEvo-AHD) use} an LLM \deleted[id=MAHDI]{model} to co-evolve two populations of \replaced[id=MAHDI]{operators, for the route and for}{operators for both the rout and} the item selection~\citep{llm2026cocoheuristic}.
+
+\subsection{Summary}
+Table~\ref{tab:approaches} \replaced[id=MAHDI]{summarizes}{summarises} the seven families, how the tour and the packing plan \replaced[id=MAHDI]{interact,}{are interacting,} and the largest instance and time per run reported in published papers.
+In most heuristic families, these works use instances with 33,810 cities or more and 10 minutes (600 s) per run, while the exact methods are limited to small instances.
+\added[id=MAHDI]{Figure~\ref{fig:lit_dashboard} summarizes the survey of 59 TTP papers from 2013 to 2026 by}~\addedcite{\citet{khemakhem2027lean}}\added[id=MAHDI]{.
+The number of papers peaked around 2018. Classical metaheuristics dominate the early years, coordination methods became more common after 2019, and learning-based methods have grown since 2022.
+Only 8 of the 59 papers report results on the full set of 60 instances used in this thesis, so most published results cannot be compared directly.}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2b_literature_dashboard.pdf}
+  \caption[Summary of the TTP literature]{Summary of 59 TTP papers from 2013 to 2026, by year and method family (a), by method family (b) and by the benchmark instances used (c), with the main milestones (d). Data from the survey of \citet{khemakhem2027lean}.}
+  \label{fig:lit_dashboard}
+\end{figure}
+
+
+
+\section{Variants of the TTP}
+\label{sec:variants}
+This section reviews eight variants of the TTP: TTP1, which is studied in this thesis, the packing while \replaced[id=MAHDI]{traveling}{travelling} problem (PWT), TTP2, the multiple \replaced[id=MAHDI]{traveling}{travelling} thieves problem (MTTP), the dynamic TTP (DTTP), the thief orienteering problem (ThOP), the TTP with time windows (TTPTW) and the chance-constrained TTP (CCTTP).
+Table~\ref{tab:variants} \replaced[id=MAHDI]{summarizes}{summarize} the main characteristics of the TTP variants.
+
+\subsection{Single-Objective TTP (TTP1)} 
+\label{sec:ttp1}
+TTP1 is the first model of \citet{bonyadi2013travelling} and has one \replaced[id=MAHDI]{objective,}{objective} which is to maximize the total value of the picked items minus the rent of the knapsack, \deleted[id=MAHDI]{which is} paid per unit of travel time, \added[id=MAHDI]{and} the speed of the thief decreases as the weight of the knapsack increases.
+The variant studied in this thesis is TTP1 and its model is provided in Section~\ref{sec:Definitions}.
+\replaced[id=MAHDI]{Most of the}{The majority of} works reviewed in this chapter \replaced[id=MAHDI]{address TTP1:}{discuss TTP1,} in Section~\ref{sec:approaches} we consider their approaches to solve this problem, while in Section~\ref{sec:sota} we describe the nine most recent algorithms that MMAILS is compared against.
+\replaced[id=MAHDI]{TTP1 has also been extended.}{The TTP1 also has been extended,} \citet{pathirage2025evolutionary} \replaced[id=MAHDI]{considered several scenarios in which}{explored multiple scenarios, and all agree that} the weights of the items can differ, \replaced[id=MAHDI]{solved them in parallel with}{while maintaining the possibility of parallel processing of the same list using} evolutionary multitasking \replaced[id=MAHDI]{and a shared population, and showed that this is better than}{with shared population which proved to be better over} the classical methods when \added[id=MAHDI]{the} time budget is \replaced[id=MAHDI]{limited\comment[id=MAHDI]{Please check that this sentence still matches the paper of Pathirage Don et al.\ (2025).}}{limited}.
+
+\subsection{Packing While Traveling (PWT)}
+\label{sec:pwt}
+\replaced[id=MAHDI]{In the PWT, a vehicle visits}{A vehicle can be used in the PWT and is sent to} all cities \replaced[id=MAHDI]{in a given order}{(in an order)} and can pick up items on the way.
+The profit collected for each item is added together, but so is the transportation expense, which is dependent on the item's weight, and the goal is to maximize the overall profit gained from the items collected~\citep{polyakovskiy2017packing}.
+The PWT is therefore the packing part of the TTP when the tour is fixed.
+\citet{polyakovskiy2017packing} were the first to propose a pre-processing scheme which removes items before search, lower bounds based on MIP with piecewise linear approximation and two exact approaches, MIP with linearization technique and branch-and-bound approach.
+Their approximate MIP often gave near-optimal results in far less time than the exact MIP~\citep{polyakovskiy2015packing}.
+\citet{wu2016impact} investigated the unconstrained PWT (which is NP-hard even without the capacity constraint) and analyzed how the number of items that the pre-processing scheme removes varies with the renting rate $R$, \added[id=MAHDI]{and} they also constructed instances where a simple (1+1) evolutionary algorithm does not yield an optimal solution.
+\citet{neumann2019fully} provided an exact \deleted[id=MAHDI]{algorithm called} dynamic programming (DP) \added[id=MAHDI]{algorithm} with pseudo-polynomial time complexity \replaced[id=MAHDI]{that takes}{to take} into account the order \replaced[id=MAHDI]{in}{at} which the items are encountered along the route.
+\citet{don2026greedy} studied greedy packing for the \replaced[id=MAHDI]{PWT. They}{PWT, they} introduced new reward functions, which set the order in which items are considered, combined them in a hyper-heuristic framework, and adapted them to the PWT with stochastic \replaced[id=MAHDI]{weights. Reward}{weights, reward} functions based on the benefit-to-weight ratio improved the packing in all the constraint settings they tested.
+
+
+\subsection{Bi-Objective TTP (TTP2)}
+\label{sec:ttp2}
+
+TTP2 is the second model of \citet{bonyadi2013travelling} and has two objectives: to maximize the total value of the picked items and to minimize the travel \replaced[id=MAHDI]{time.}{time,} As in \replaced[id=MAHDI]{TTP1,}{TTP1} the speed is related to weight and the value of the picked items decreases with time.
+\citet{kumari2023nsgaii} studied this model, in which the profit of an item decreases by a dropping rate that depends on how long it is in the knapsack, and stated that it had not been studied before; they used NSGA-II with three construction heuristics and problem-specific crossover and mutation operators on 20 benchmark instances.
+Most of the other works in this group use the bi-objective formulation of \citet{blank2017solving}, in which the travel time is minimized and the total profit of the collected items is maximized, and the profit of an item does not drop with time. This formulation, called BI-TTP, was used in two competitions, at EMO-2019 and GECCO-2019~\citep{chagas2021non,chagas2022weighted}.
+Methods proposed for BI-TTP include deterministic reference methods~\citep{blank2017solving},
+population-based algorithms~\citep{chagas2021non,laszczyk2019specialized,santana2020dynamic,myszkowski2021diversity,xiang2024multi},
+variable \replaced[id=MAHDI]{neighborhood}{neighbourhood} search~\citep{kumari2020variable},
+ant colony optimization~\citep{yang2021moea},
+a weighted-sum method~\citep{chagas2022weighted},
+direct comparisons of algorithms~\citep{erdougdu2022comparing,garbaruk2022comparative},
+reinforcement learning~\citep{santiyuda2024solving} and quantum annealing~\citep{viet2026advanced}. 
+
+\subsection{Multiple Traveling Thieves Problem (MTTP)}
+\label{sec:mttp}
+
+The MTTP \replaced[id=MAHDI]{was}{is} proposed by \citet{chand2016fast} as a relaxed version of the TTP.
+Several thieves start and end at the first city and maximize their collective profit.
+Not every city has to be visited, \added[id=MAHDI]{and} several thieves can visit the same city but each item can only be taken by one of the thieves.
+The thieves share one knapsack capacity instead of having a capacity each.
+\citet{chand2016fast} suggested efficient heuristics for \added[id=MAHDI]{the} MTTP and noticed that \replaced[id=MAHDI]{adding}{including} thieves can boost the objective significantly but not beyond bounds.
+
+
+\subsection{Dynamic TTP (DTTP)}
+\label{sec:dttp}
+In the DTTP, the instance changes while it is being solved.
+\citet{sachdeva2020dynamic} set benchmark scenarios for \replaced[id=MAHDI]{TTP1 in which}{TTP1, where the} items or \deleted[id=MAHDI]{the} cities become available or \replaced[id=MAHDI]{unavailable.}{unavailable,} In their analysis of 72 scenarios and seven algorithms, \replaced[id=MAHDI]{whether}{it varied based on the scenario, the size of the change and the algorithms if} it was better to restart the \replaced[id=MAHDI]{optimization}{optimisation} from scratch or to keep going from the previous \replaced[id=MAHDI]{solutions depended on the scenario, the size of the change and the algorithm}{solutions}.
+\citet{herring2020dynamic} studied a dynamic bi-objective TTP in which the city locations, the item availability and the item values change, and compared ways to seed the population after a change: with solutions from solvers, greedily and randomly. Random seeding brought little benefit when the optimal solutions of the TSP and KP components could be used.
+
+\subsection{Thief Orienteering Problem (ThOP)}
+\label{sec:thop}
+
+The ThOP combines the orienteering problem with the knapsack problem.
+The thief has fixed start and end points, a knapsack with a capacity and a time \replaced[id=MAHDI]{limit. While}{limit while} there is time, the thief visits cities and collects items, and the aim is to maximize the profit of the knapsack.
+The speed decreases linearly with the weight in the knapsack, as in the TTP, but the objective is the total profit of the collected items only, with no rent for the travel time, and the thief does not have to visit every city~\citep{santos2018thief}.
+Methods proposed for the ThOP include iterated local search and a biased random-key genetic algorithm~\citep{santos2018thief},
+a genetic algorithm~\citep{faeda2020genetic},
+ant colony optimization~\citep{chagas2020ants,chagas2022efficiently,huynh2023self} 
+and approximation schemes for special cases of the problem~\citep{bloch2023polynomial,bloch2024thief,bloch2025algorithms}.
+
+\subsection{TTP with Time Windows (TTPTW)}
+\label{sec:ttptw}
+In the TTPTW, each city $i$ has a time window \replaced[id=MAHDI]{$(L_i, U_i)$. The thief must reach city $i$ no later than $U_i$, and if it}{$(L_i, U_i)$, The sum of times the thief needs to reach the city before $U_i$ must not exceed $U_i$, if the thief} arrives before \replaced[id=MAHDI]{$L_i$,}{$L_i$ to the city,} it has to \replaced[id=MAHDI]{wait,}{wait} and the waiting \replaced[id=MAHDI]{increases}{increase} the travel time and the \replaced[id=MAHDI]{rent.}{rent rate.}
+\citet{angmalisang2026traveling} built benchmark instances from existing TTP instances with time windows of different tightness, adapted existing methods for the TTP and for the TSP with time windows, and proposed a set of evolutionary algorithms, the dual search evolutionary algorithm (DSEA), with a new tour \replaced[id=MAHDI]{initialization}{initialisation}, modified operators and repair procedures for the packing plan.
+
+\subsection{Chance-Constrained TTP (CCTTP)}
+\label{sec:ccttp}
+In the CCTTP, the item weights are stochastic, and a solution must satisfy the knapsack constraint with a probability of at least $\alpha$, a confidence level chosen by the user with $\alpha \geq 0.9$; the aim is to \replaced[id=MAHDI]{maximize}{maximise} the expected benefit~\citep{pathirage2024chance}.
+\citet{pathirage2024chance} estimated this probability in two ways, with surrogate bounds based on Chebyshev's inequality and the Hoeffding bound, and with random samples, and used both inside high-performing algorithms for the deterministic TTP.
+They later represented the stochastic instance by a small number of weighted scenarios, each a TTP instance with slightly different item weights and a probability of occurrence~\citep{don2025weighted}.
+
+
+
+\section{State-of-the-Art Algorithms}
+\label{sec:sota}
+This \replaced[id=MAHDI]{section}{sections} describes the state-of-the-art \replaced[id=MAHDI]{algorithms}{alghortihms} that MMAILS \replaced[id=MAHDI]{is compared with. All of them, including MMAILS, solve TTP1 with a}{compared against it. all algorthims including MMAILS is solving TTP1, with} time limit of 600 seconds~\citep{mei2014improving,faulkner2015approximate,el2016population,el2018efficiently,namazi2019cooperative,zhang2021solving,nguyen2023simulated,namazi2023solving}.
+Table~\ref{tab:sota} \replaced[id=MAHDI]{summarizes}{summarises} the nine algorithms.
+
+\begin{table}[htbp]
+\centering
+\caption{The nine state-of-the-art algorithms.}
+\label{tab:sota}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Algorithm & Year & Family & Tour search & Packing search \\
+\midrule
+MATLS & 2014 & Population & Crossover, 2-opt & Insertion, bit-flip \\
+S5 & 2015 & Constructive & Restarted Lin-Kernighan & Greedy score \\
+CS2SA & 2016 & Single-solution & 2-opt & Annealing \\
+MA2B & 2016 & Population & Crossover, 2-opt & Bit-flip \\
+CS2SA* & 2018 & Single-solution & 2-opt & Annealing \\
+CoCo & 2019 & Coordination & PGCH & Boundary bit-flip \\
+RWS & 2021 & Single-solution & 2-opt & Greedy, annealing \\
+SAVI & 2023 & Single-solution & 2-opt, insertion & Annealing, bit-flip \\
+CoCo+ & 2023 & Coordination & PGCH or LGCH & Marginal bit-flip \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{MATLS (2014)}
+\label{sec:matls}
+\citet{mei2014improving} proposed \replaced[id=MAHDI]{MATLS,}{an MATLS, which is} a memetic algorithm with \added[id=MAHDI]{a} two-stage local search to solve large instances of \replaced[id=MAHDI]{TTP1. The}{TTP1, the} initial population \replaced[id=MAHDI]{has}{are} 30 solutions, 20 \replaced[id=MAHDI]{built with a}{of them are using} minimum spanning tree \replaced[id=MAHDI]{heuristic and 10 with}{heuristics and other 10 are using} CLK, with packing plans built by an insertion heuristic.
+In each \replaced[id=MAHDI]{generation,}{generation} a crossover combines \added[id=MAHDI]{the tours of} two random parents \replaced[id=MAHDI]{into a new tour,}{tours to produce new improved tour, then} a packing plan \added[id=MAHDI]{is} built for this tour and improved by flipping \replaced[id=MAHDI]{items, and}{the picked items, while} the offspring replaces the worst solution.
+The two parts are treated one after the \replaced[id=MAHDI]{other. The}{other, the} tour search is run on an empty knapsack and only shortens the tour, and the packing search then estimates the extra travel time that each item causes on that tour.
+\replaced[id=MAHDI]{To}{to} make the search fast enough for \deleted[id=MAHDI]{the} large instances, MATLS \replaced[id=MAHDI]{uses incremental}{use Incremental} evaluation and \replaced[id=MAHDI]{a Delaunay}{delaunay} triangulation candidate set, \replaced[id=MAHDI]{with 2-opt as}{while 2-opt is} the tour operator.
+
+\subsection{S5 (2015)}
+\label{sec:s5}
+In 2015 \citet{faulkner2015approximate} compared several \replaced[id=MAHDI]{heuristic}{heuristics} algorithms, and \replaced[id=MAHDI]{one of them, S5,}{only one algorithm (S5)} was clearly the \replaced[id=MAHDI]{best.}{best of all.}
+S5 \replaced[id=MAHDI]{builds}{build} an initial tour \replaced[id=MAHDI]{with}{by} CLK and \replaced[id=MAHDI]{packs}{pack} it greedily, \replaced[id=MAHDI]{picking}{picks} items in decreasing order of the score $p^{\alpha}/(w^{\alpha}d)$, where $p$ and $w$ are the profit and weight of an item and $d$ is the distance from its city to the end of the tour.
+PackIterative \replaced[id=MAHDI]{repacks iteratively}{is a movement iteratively repack} for several values of $\alpha$ and \replaced[id=MAHDI]{keeps}{keep} the best \replaced[id=MAHDI]{plan. The}{one, Where the} tour is not changed after it is built, \replaced[id=MAHDI]{but}{But} the packing takes it into account through the distance in the score and through the TTP objective, \replaced[id=MAHDI]{which}{Which} is evaluated during packing.
+
+\subsection{CS2SA (2016)}
+\label{sec:cs2sa}
+\citet{el2016population} proposed \added[id=MAHDI]{the} CS2SA algorithm to solve TTP1, \replaced[id=MAHDI]{a single-solution heuristic}{it's single-solution based heuristics} that follows the CoSolver decomposition framework.
+The initial solution is CLK for the tour and greedy packing plan, then it \replaced[id=MAHDI]{uses 2-opt moves}{use 2-opt movement} with Delaunay \replaced[id=MAHDI]{neighbors}{neighbours} to improve the tour, \replaced[id=MAHDI]{and}{while use} simulated annealing \replaced[id=MAHDI]{with bit-flip moves}{and bit-flips movement} to improve the packing plan, \added[id=MAHDI]{and} the tour and \replaced[id=MAHDI]{the packing plan are searched alternately.}{pack are search interchangeably.}
+
+
+\subsection{MA2B (2016)}
+\label{sec:ma2b}
+MA2B is the second algorithm of \added[id=MAHDI]{the paper of} El-Yafrani and \replaced[id=MAHDI]{Ahiod~}{Ahiod paper~}\citep{el2016population}, \replaced[id=MAHDI]{a population-based}{it's population based heuristics mainly use} memetic algorithm with a population of 40 solutions of which 75\% \added[id=MAHDI]{are renewed} in each \replaced[id=MAHDI]{generation.\comment[id=MAHDI]{Please check the meaning of ``75\% in each generation'' against the paper.}}{generation.}
+The initial \replaced[id=MAHDI]{solutions are random tours}{solution is random tour} improved with \added[id=MAHDI]{a} limited number of Lin-Kernighan (LK) iterations, \replaced[id=MAHDI]{with}{and} greedy packing \replaced[id=MAHDI]{plans.}{plan.}
+Parents are chosen by tournament selection and combined by the maximal preservative \replaced[id=MAHDI]{crossover (MPX), and}{crossover,} each item keeps the state it had in the parent from which its city is inherited, which links the two parts.
+The offspring is improved by 2-opt \replaced[id=MAHDI]{moves on}{movement for} the tour and then by bit-flips on the packing plan.
+
+\subsection{CS2SA* (2018)}
+\label{sec:cs2sa-star}
+In 2018 \citet{el2018efficiently} \replaced[id=MAHDI]{presented}{back to present} CS2SA in detail and tuned its \replaced[id=MAHDI]{parameters,}{parameters} which gave CS2SA*.
+The new version \replaced[id=MAHDI]{starts from a}{starting from} CLK tour and \added[id=MAHDI]{a packing plan built by} an insertion heuristic followed by \replaced[id=MAHDI]{bit-flips.}{bit-flips packing plan.}
+The tour \replaced[id=MAHDI]{is improved}{improve} by steepest-ascent 2-opt hill climbing \replaced[id=MAHDI]{and the}{while} packing plan by simulated annealing, until no \replaced[id=MAHDI]{improvement is}{improvements} found.
+The number of simulated annealing iterations depends on \deleted[id=MAHDI]{the} the number of items.
+
+
+\subsection{CoCo (2019)}
+\label{sec:coco}
+\citet{namazi2019cooperative} argued that solving the tour and the packing plan separately \replaced[id=MAHDI]{gives}{will give a} poor TTP \replaced[id=MAHDI]{solutions, because}{solution, Because} a 2-opt move without \replaced[id=MAHDI]{a change of packing}{packing change} can be rejected even if the new tour is \replaced[id=MAHDI]{promising.}{promised.}
+They \replaced[id=MAHDI]{proposed a}{suggest a new} cooperative coordination solver (CoCo) \replaced[id=MAHDI]{that uses}{use} a profit-guided coordination heuristic \replaced[id=MAHDI]{(PGCH). When}{(PGCH), this helps when} a tour segment is reversed, less profitable items collected early in the segment are dropped and equally or more profitable items later in it are picked.
+The packing plan \replaced[id=MAHDI]{is improved by}{improves using boundary} bit-flips on \replaced[id=MAHDI]{boundary items only,}{only boundary items,} which are the items \replaced[id=MAHDI]{with}{has} the lowest profit-to-weight-ratio among those collected up to their city, and the items with the highest profit-to-weight-ratio among those not collected to the end of the tour.
+CoCo \replaced[id=MAHDI]{builds}{make} an initial solution using CLK for the tour and packing plans built by PackIterative and Insertion, and restarts until the time limit.
+
+\subsection{RWS (2021)}
+\label{sec:rws}
+\citet{zhang2021solving} proposed \added[id=MAHDI]{the} RWS algorithm to solve TTP1, \deleted[id=MAHDI]{the algorithms} based on item selection \replaced[id=MAHDI]{weights}{weight} and reverse-order allocation.
+\replaced[id=MAHDI]{Each item is scored with the metric}{each item score using this scoring metrics} $p/(w^{\alpha}d)$, where $p$ is its profit, $w$ its weight and $d$ the distance from its city to the end of the tour, $\alpha = 1.5$ strengthens the effect of the weight.
+To build the first packing plan, RWS goes through the cities from the last one in the tour back to the second and picks the items whose score is above a threshold.
+The threshold \replaced[id=MAHDI]{is set from}{set based on} the average and the maximum \replaced[id=MAHDI]{score and}{score, also it} depends on the \replaced[id=MAHDI]{instance category, and an insertion heuristic then completes}{instances category, then insertions heuristics finish} the packing plan.
+After that, the tour \deleted[id=MAHDI]{which} is improved \replaced[id=MAHDI]{by 2-opt moves with a}{using 2-opt movement with} Delaunay neighborhood, \replaced[id=MAHDI]{and the packing}{while picking is improved} by simulated annealing.
+The search \replaced[id=MAHDI]{restarts from}{process keep restart from new} new Lin-Kernighan (LK) tours until the time limit.
+
+\subsection{SAVI (2023)}
+\label{sec:savi}
+\citet{nguyen2023simulated} proposed an algorithm named SAVI (Simulated Annealing with Vertex Insertion).
+This algorithm \replaced[id=MAHDI]{introduces}{introduce} a tour \replaced[id=MAHDI]{move that removes}{movement that is remove} a city from its current position and inserts it \replaced[id=MAHDI]{at}{as} its best position, using dynamic programming to evaluate all \replaced[id=MAHDI]{positions}{position in} in $O(n)$ time instead of $O(n^{2})$.
+The initial solution \replaced[id=MAHDI]{is built from a}{start from} CLK tour and \added[id=MAHDI]{an} insertion heuristic with \replaced[id=MAHDI]{bit-flips.}{bit-flips,} Then it \replaced[id=MAHDI]{uses 2-opt moves,}{use 2-opt movement,} simulated annealing with vertex insertion and simulated annealing with bit-flips, \replaced[id=MAHDI]{and keeps}{keep} iterating until no \replaced[id=MAHDI]{improvement is}{improvements} found.
+
+\subsection{CoCo+ (2023)}
+\label{sec:cocoplus}
+In a later paper, which \replaced[id=MAHDI]{extends}{extend} their initial work on PGCH~\citep{namazi2019profit}, \citet{namazi2023solving} introduced further coordination strategies to PGCH.
+The first strategy is a learned coordination heuristic, which is a neural network trained on each instance within the search time limit to predict which item to collect when a segment is reversed, \added[id=MAHDI]{and the training of} the network \replaced[id=MAHDI]{takes}{training consume} about 4 \replaced[id=MAHDI]{minutes}{min} of the total time.
+The second strategy is a bit-flip procedure based on the marginal improvement of each \replaced[id=MAHDI]{variable.}{variable was proposed.}
+These strategies \replaced[id=MAHDI]{result}{results} in two algorithms, CoCoP using PGCH and CoCoL using learning.
+Both algorithms \replaced[id=MAHDI]{found new best-known}{achieves new best known} solutions (BKS), \replaced[id=MAHDI]{but}{But} in general CoCoP \replaced[id=MAHDI]{performs}{is performing} better than CoCoL.
+
+\section[Conclusion]{\addedcite{Conclusion}}
+\added[id=MAHDI]{This chapter reviewed the literature on the TTP. The solution approaches were grouped into seven families, from exact methods, which are limited to small instances, to heuristics and metaheuristics that handle instances with tens of thousands of cities. Eight variants of the TTP were then compared, and the nine state-of-the-art algorithms used as a reference in this thesis were described. Two of them, CoCo and CoCo+, coordinate the packing plan with each move of the tour. The next chapter describes MMAILS, the algorithm proposed in this thesis.}

@@ -1,0 +1,343 @@
+\chapter{The Traveling Thief Problem}
+\label{ch:chapter_01}
+
+\section{History of the TTP}
+\citet{bonyadi2013travelling} introduced the TTP \deleted[id=MAHDI]{in 2013} with two variants, TTP1 and \replaced[id=MAHDI]{TTP2,}{TTP2} based on the number of \replaced[id=MAHDI]{objectives.}{objective it depends on.} TTP1 has \replaced[id=MAHDI]{a single objective,}{mono objective} which is to maximize the total \replaced[id=MAHDI]{profit,}{profit} while TTP2 has two \replaced[id=MAHDI]{objectives, which are to}{objectives} maximize the total profit
+and \added[id=MAHDI]{to} minimize the travel time. TTP1 \added[id=MAHDI]{is} studied in this \replaced[id=MAHDI]{thesis,}{thesis} and it is defined formally in \replaced[id=MAHDI]{Section~}{section~}\ref{sec:Definitions}.
+\deleted[id=MAHDI]{In 2014} \citet{polyakovskiy2014comprehensive} \replaced[id=MAHDI]{introduced}{introduce} and published \deleted[id=MAHDI]{a} benchmark instances \replaced[id=MAHDI]{for the TTP. They used}{that can be used for TTP. they use} 81 TSPLIB instances ranging from 51 to \replaced[id=MAHDI]{85,900}{85900} cities, with three knapsack types (uncorrelated, uncorrelated with similar weights, and bounded strongly correlated)
+\replaced[id=MAHDI]{four item factors (1, 3, 5}{and four items factors (1,3,5,} or 10 items per city) and ten capacity \replaced[id=MAHDI]{categories,}{categories} resulting in \added[id=MAHDI]{a} total of $81 \times 3 \times 4 \times 10 = 9{,}720$ instances.
+\citet{polyakovskiy2015packing} later \deleted[id=MAHDI]{on} studied the packing side of the problem on its own. In \replaced[id=MAHDI]{2015, they introduced}{2015} a variant of \added[id=MAHDI]{the} TTP called Packing While Traveling \replaced[id=MAHDI]{(PWT),}{(PWT) was introduce by them,} a non-linear knapsack
+problem that arises when items are packed along a fixed route and \added[id=MAHDI]{the} travel time is taken into \replaced[id=MAHDI]{account. They}{account,} showed that its constrained and unconstrained versions are both NP-hard, and solved it with exact and approximate mixed integer programming \replaced[id=MAHDI]{(MIP).
+The PWT uses}{(MIP),
+he PWT is using} the same objective function as the TTP, \replaced[id=MAHDI]{but with a}{it's only has} fixed tour.
+In \replaced[id=MAHDI]{2017, they introduced}{2017 they found and introduce} MIP-based lower \replaced[id=MAHDI]{bounds (LB), upper bounds}{bound(LB), upper bound} (UB) and two exact approaches~\citep{polyakovskiy2017packing}.
+Furthermore, other variants of \replaced[id=MAHDI]{the TTP were}{TTP} introduced. The multiple \replaced[id=MAHDI]{traveling}{travelling} thieves problem \replaced[id=MAHDI]{(MTTP),}{(MTTP)} introduced in \replaced[id=MAHDI]{2016, allows several}{2016 allows multiple} thieves to \deleted[id=MAHDI]{pack and} collect items from different \replaced[id=MAHDI]{cities,}{cities} and not every \replaced[id=MAHDI]{city needs}{cities need} to be visited \citep{chand2016fast}.
+In \replaced[id=MAHDI]{2018, the}{2018 The} thief orienteering problem (ThOP) \replaced[id=MAHDI]{was introduced, which focuses on the orienteering problem. The}{introduced where it focus on orienteering problem, the} thief has fixed start and end points and a time limit, and chooses which cities to visit and which items to collect \citep{santos2018thief}.
+\replaced[id=MAHDI]{Late in 2024, the}{late in 2024 The} chance-constrained TTP (CCTTP) \replaced[id=MAHDI]{was introduced,}{introduced} which has stochastic item weights, and its capacity constraint may be violated only with a small probability~\citep{pathirage2024chance}.
+Finally, in \replaced[id=MAHDI]{2026, the}{2026 The} TTP with time \replaced[id=MAHDI]{windows (TTPTW) was introduced, which}{window (TTPTW) introduced, TTPTW} allows items to be collected only within given time windows~\citep{angmalisang2026traveling}.
+\deleted[id=MAHDI]{The} Fig.~\ref{fig:ttp-timeline} shows a brief history \replaced[id=MAHDI]{of the}{for The Travelling Thief Problem} TTP.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_ttp_timeline.pdf}
+  \caption{Timeline of the TTP, its benchmark and its variants, from 2013 to 2026}
+  \label{fig:ttp-timeline}
+\end{figure}
+
+
+\section{Definitions}
+\label{sec:Definitions}
+
+This section \deleted[id=MAHDI]{will} defines the two core problems of the \replaced[id=MAHDI]{TTP, whose combination}{TTP which the compination of it} gives the TTP1 model \deleted[id=MAHDI]{which is} used in this thesis, \replaced[id=MAHDI]{explains a}{explain} small example of it, and states the properties of the problem that shape how it can be solved.
+
+\subsection{The Traveling Salesman Problem and the Knapsack Problem}
+\replaced[id=MAHDI]{In the TSP,}{in the TSP problem} there are $n$ cities \replaced[id=MAHDI]{with distances $d_{ij}$ between them. The}{has distances $d{i_j}$ between it, the} salesman must visit each city exactly once and return to the \replaced[id=MAHDI]{starting}{start} point (depot), \added[id=MAHDI]{and} the objective \replaced[id=MAHDI]{of the}{function of} TSP is
+to \deleted[id=MAHDI]{minimize the total travel time and} find the shortest tour \replaced[id=MAHDI]{$\Pi=(x_1,\dots,x_n)$, as shown}{$\Pi=(x_1,\dots,x_n)$ as show} in Eq.~\ref{eq:tsp}.
+
+\begin{equation}
+  \min_{\Pi}\; \sum_{j=1}^{n-1} d_{x_j x_{j+1}} + d_{x_n x_1}.
+  \label{eq:tsp}
+\end{equation}
+
+
+\replaced[id=MAHDI]{In the 0-1 KP,}{While in 0-1 KP} there are $m$ items with \replaced[id=MAHDI]{profits $p_j$, weights $w_j$ and a}{profit $p{j}$, weights $w{j}$ and} knapsack capacity $C$, \added[id=MAHDI]{and} the objective \replaced[id=MAHDI]{of the}{function of} KP is to maximize
+\replaced[id=MAHDI]{the total profit}{profits} without exceeding the knapsack \replaced[id=MAHDI]{capacity, as shown}{capacity as show} in Eq.~\ref{eq:kp}.
+\begin{equation}
+  \max \sum_{j=1}^{m} p_j y_j
+  \quad \text{subject to} \quad \sum_{j=1}^{m} w_j y_j \le C, \qquad y_j \in \{0,1\},
+  \label{eq:kp}
+\end{equation}
+
+\subsection{Formulation of TTP1}
+This thesis \replaced[id=MAHDI]{uses the TTP1 model}{use TTP1 modeling} and formulation of \citet{polyakovskiy2014comprehensive} on the benchmark described in \added[id=MAHDI]{Section}~\ref{sec:Benchmark_Instances}.
+In the original model of TTP introduced by \citet{bonyadi2013travelling} an item can be available in more than one city, while in the \deleted[id=MAHDI]{model of in the} formulation of \citet{polyakovskiy2014comprehensive}, 
+which El \replaced[id=MAHDI]{Yafrani et}{Yafraniet} al.\ describe as a simplified version that focuses on the interdependence~\citep{yafrani2022fitness}, each item \added[id=MAHDI]{is} found in exactly one city and the first city holds no items.
+
+\subsubsection{Instance}
+An instance has a set of cities $N=\{1,\dots,n\}$ with a distance $d_{ij}$ between every pair of cities $i,j \in N$. Every city $i$ except the first city holds a set of items $M_i=\{1,\dots,m_i\}$, item $k$ of city $i$, written $I_{ik}$, has a profit $p_{ik}$ and a weight $w_{ik}$. 
+The thief rents a knapsack of capacity $C$ and pays a renting rate $R$ for each unit of travel time, and moves with a speed between $v_{\min}$ and $v_{\max}$~\citep{polyakovskiy2014comprehensive}.
+
+\subsubsection{Solution}
+A solution consists of a tour $\Pi=(x_1,\dots,x_n)$, a permutation of the cities that starts at $x_1=1$, and a packing plan $P=(y_{ik})$, where $y_{ik}=1$ if item $I_{ik}$ is picked up in city $i$ and $y_{ik}=0$ otherwise. 
+The thief visits the cities in the order of $\Pi$ and returns to city~1. When the thief leaves the $j$-th city of the tour, the knapsack holds the items picked up in the first $j$ cities, $x_1,\dots,x_j$, so its weight \replaced[id=MAHDI]{is given by Eq.~\eqref{eq:weight}}{~\ref{eq:weight}}
+\begin{equation}
+  W_j = \sum_{i \in \{x_1,\dots,x_j\}} \; \sum_{k \in M_i} w_{ik}\, y_{ik}.
+  \label{eq:weight}
+\end{equation}
+
+\subsubsection{Speed and Travel Time}
+The speed falls linearly with the weight carried, as \replaced[id=MAHDI]{shown in Eq.~\eqref{eq:speed}. The}{show in Eq.~\eqref{eq:speed} the} thief moves at $v_{\max}$ with an empty knapsack and at $v_{\min}$ with a full one
+\begin{equation}
+  v(W) = v_{\max} - \nu W, \qquad \nu = \frac{v_{\max}-v_{\min}}{C},
+  \label{eq:speed}
+\end{equation}
+
+
+The \replaced[id=MAHDI]{travel time in Eq.~\eqref{eq:time}}{tour in Eq.\eqref{eq:time}} is the tour length of Eq.~\eqref{eq:tsp} with each distance divided by the speed on that edge, which depends on the weight $W_j$ of Eq.~\eqref{eq:weight}.
+\begin{equation}
+  T(\Pi,P) = \sum_{j=1}^{n-1} \frac{d_{x_j x_{j+1}}}{v\!\left(W_j\right)}
+           + \frac{d_{x_n x_1}}{v\!\left(W_n\right)}.
+  \label{eq:time}
+\end{equation}
+
+\subsubsection{Objective Function and Constraints}
+\replaced[id=MAHDI]{The objective of TTP1 is}{TTP1 objective function aim} to maximize the total profit of the packed items \replaced[id=MAHDI]{minus the}{after paid} knapsack rent \replaced[id=MAHDI]{paid for}{of} the travel time.
+
+
+\begin{align}
+  \max\ Z(\Pi,P) &= \sum_{i=2}^{n} \sum_{k \in M_i} p_{ik}\, y_{ik} \;-\; R\, T(\Pi,P)
+    \label{eq:objective}\\
+  \text{subject to}\quad & \sum_{i=2}^{n} \sum_{k \in M_i} w_{ik}\, y_{ik} \le C,
+    \label{eq:capacity}\\
+  & \Pi \text{ is a permutation of } N \text{ with } x_1 = 1, \qquad y_{ik}\in\{0,1\}.
+    \nonumber
+\end{align}
+
+Eq.\eqref{eq:objective} is thus the profit of the KP, Eq.~\eqref{eq:kp}, minus the rent for the travel time of Eq.\eqref{eq:time}, and Eq.\eqref{eq:capacity} is the capacity constraint of the KP.
+\replaced[id=MAHDI]{Table~\ref{tab:notation}}{Table~~\ref{tab:notation}} \replaced[id=MAHDI]{summarizes}{summarises} the notation.
+Our proposed algorithm (MMAILS) \replaced[id=MAHDI]{uses}{use} exactly this objective function and speed function, with the distances of the benchmark, which are Euclidean distances rounded up to the next integer.
+
+
+
+
+\subsubsection{Example and Properties}
+
+Fig.~\ref{fig:ttp_example}(a) shows the example instance of \citet{polyakovskiy2014comprehensive}, and Table~\ref{tab:ttp_example} compares three of its solutions.
+Solution~B is the optimal solution reported by the \replaced[id=MAHDI]{authors, with $Z=50$, and their}{authors $Z=50$, the authors} evaluation of all 72 feasible solutions \replaced[id=MAHDI]{ensures}{insure} that it is the only one.
+Solution~C gives the same tour in the opposite direction with the same items.
+The items are now carried for a longer part of the tour, \replaced[id=MAHDI]{where, by Eq.~\eqref{eq:speed},}{where by Eq.~\eqref{eq:speed}} the thief moves \replaced[id=MAHDI]{more}{get} slowly Fig.~\ref{fig:ttp_example}(b), so $Z$ falls to 36.5. 
+Solution~A \replaced[id=MAHDI]{combines}{get both} the shortest tour \replaced[id=MAHDI]{with}{witandh} the best knapsack \replaced[id=MAHDI]{packing. It collects}{packing, collect} only item $I_{31}$, which fully fills the knapsack and slows the thief to \replaced[id=MAHDI]{$v_{\min}$, so}{$v_{\min}$,so} $Z=-10$.
+
+
+\begin{table}[htbp]
+\centering
+\caption[Three solutions of the example]{Three solutions of the example instance of \citet{polyakovskiy2014comprehensive}
+($C=3$, $R=1$, $v_{\max}=1$, $v_{\min}=0.1$).}
+\label{tab:ttp_example}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Solution} & \textbf{Tour, items} & \textbf{Distance} & \textbf{Profit} & \textbf{Time} & $\boldsymbol{Z}$ \\
+\midrule
+A: shortest tour, best packing & $(1,2,3,4)$, $I_{31}$          & 20 & 100 & 110  & $-10$ \\
+B: optimal solution                     & $(1,2,4,3)$, $I_{32}, I_{33}$  & 21 & 80  & 30   & 50 \\
+C: B in reverse                & $(1,3,4,2)$, $I_{32}, I_{33}$  & 21 & 80  & 43.5 & 36.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_ttp_example.pdf}
+  \caption {an example on the instance of \citet{polyakovskiy2014comprehensive}.}
+  \label{fig:ttp_example}
+\end{figure}
+
+
+The example shows why the TTP is hard. Its objective, Eq.\eqref{eq:objective}, cannot be split into a tour part and a packing part, so solving the TSP and the KP separately cannot be expected to give competitive TTP solutions \citep{mei2016investigation}.
+Exact methods are limited to small instances\added[id=MAHDI]{.} \citet{wu2017exact} tested \replaced[id=MAHDI]{them}{it} on instances with only 5 to 20 cities.
+
+\section{Benchmark Instances}
+\label{sec:Benchmark_Instances}
+
+This thesis uses 60 instances of the benchmark library of \citet{polyakovskiy2014comprehensive}.
+They are built from 20 TSP instances, from eil76 with 76 cities to pla33810 with 33,810 cities, and each is taken in three categories:
+\begin{itemize}
+  \item \textbf{A}: one item per city, bounded strongly correlated items, capacity category 1 of 10 (a
+    small knapsack);
+  \item \textbf{B}: five items per city, uncorrelated items with similar weights, capacity category 5
+    (a moderate knapsack);
+  \item \textbf{C}: ten items per city, uncorrelated items, capacity category 10 (a large knapsack).
+\end{itemize}
+
+
+The instances have 75 to 338,090 items and capacities from 5,780 to 153,960,049 (Table~\ref{tab:instances})~\citep{namazi2023solving}\replaced[id=MAHDI]{. These}{, these} instances are used \replaced[id=MAHDI]{in the published results of}{by} all nine SOTA algorithms
+\replaced[id=MAHDI]{that are compared}{in the published results,
+used to Compare} with our proposed algorithm (MMAILS)~\citep{el2018efficiently,namazi2023solving,namazi2019cooperative,el2016population,zhang2021solving,nguyen2023simulated}\added[id=MAHDI]{.}
+\added[id=MAHDI]{One of them, dsj1000 in category A, has a renting rate of 0.00 in its file. On this instance the tour has no effect on the objective, so it reduces to a 0-1 knapsack problem, and five of the nine published methods report exactly the same value on it}~\addedcite{\citep{alanazi2026unmasking}}\added[id=MAHDI]{.}
+\begin{table}[H]
+\centering
+\caption[Total of 60 instances]{Total of 60 instances, 20 TSP instances for each categories A, B and C.}
+\label{tab:instances}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Items}} & \multicolumn{3}{c}{\textbf{Capacity}} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+\textbf{Instance} & \textbf{Cities} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{A} & \textbf{B} & \textbf{C} \\
+\midrule
+eil76 & 76 & 75 & 375 & 750 & 5{,}780 & 171{,}220 & 336{,}137 \\
+kroA100 & 100 & 99 & 495 & 990 & 8{,}332 & 226{,}034 & 450{,}400 \\
+ch130 & 130 & 129 & 645 & 1{,}290 & 10{,}329 & 294{,}524 & 582{,}540 \\
+u159 & 159 & 158 & 790 & 1{,}580 & 13{,}006 & 360{,}723 & 717{,}438 \\
+a280 & 280 & 279 & 1{,}395 & 2{,}790 & 25{,}936 & 637{,}010 & 1{,}262{,}022 \\
+u574 & 574 & 573 & 2{,}865 & 5{,}730 & 51{,}126 & 1{,}308{,}107 & 2{,}606{,}510 \\
+u724 & 724 & 723 & 3{,}615 & 7{,}230 & 64{,}888 & 1{,}650{,}549 & 3{,}302{,}065 \\
+dsj1000 & 1{,}000 & 999 & 4{,}995 & 9{,}990 & 87{,}826 & 2{,}280{,}640 & 4{,}551{,}884 \\
+rl1304 & 1{,}304 & 1{,}303 & 6{,}515 & 13{,}030 & 113{,}250 & 2{,}974{,}630 & 5{,}911{,}000 \\
+fl1577 & 1{,}577 & 1{,}576 & 7{,}880 & 15{,}760 & 137{,}031 & 3{,}597{,}840 & 7{,}171{,}397 \\
+d2103 & 2{,}103 & 2{,}102 & 10{,}510 & 21{,}020 & 180{,}654 & 4{,}798{,}748 & 9{,}549{,}043 \\
+pcb3038 & 3{,}038 & 3{,}037 & 15{,}185 & 30{,}370 & 263{,}267 & 6{,}933{,}402 & 13{,}782{,}050 \\
+fnl4461 & 4{,}461 & 4{,}460 & 22{,}300 & 44{,}600 & 387{,}150 & 10{,}182{,}055 & 20{,}244{,}159 \\
+pla7397 & 7{,}397 & 7{,}396 & 36{,}980 & 73{,}960 & 642{,}054 & 16{,}884{,}615 & 33{,}636{,}421 \\
+rl11849 & 11{,}849 & 11{,}848 & 59{,}240 & 118{,}480 & 1{,}020{,}234 & 27{,}048{,}395 & 53{,}969{,}079 \\
+usa13509 & 13{,}509 & 13{,}508 & 67{,}540 & 135{,}080 & 1{,}161{,}122 & 30{,}838{,}229 & 61{,}551{,}780 \\
+brd14051 & 14{,}051 & 14{,}050 & 70{,}250 & 140{,}500 & 1{,}209{,}582 & 32{,}075{,}550 & 64{,}046{,}502 \\
+d15112 & 15{,}112 & 15{,}111 & 75{,}555 & 151{,}110 & 1{,}303{,}355 & 34{,}497{,}652 & 68{,}850{,}446 \\
+d18512 & 18{,}512 & 18{,}511 & 92{,}555 & 185{,}110 & 1{,}595{,}645 & 42{,}259{,}556 & 84{,}397{,}716 \\
+pla33810 & 33{,}810 & 33{,}809 & 169{,}045 & 338{,}090 & 2{,}915{,}215 & 77{,}184{,}794 & 153{,}960{,}049 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Applications of the TTP}
+\replaced[id=MAHDI]{When the}{The first time} TTP was introduced in \replaced[id=MAHDI]{2013, it}{2013} was a result of academic \replaced[id=MAHDI]{interest, but its interdependence and combination capture}{interest. But due} the nature of \deleted[id=MAHDI]{the TTP of interdependency and Combination which capture the} real world problems.
+This section \replaced[id=MAHDI]{gives}{will give} examples of TTP applications from the real world.
+\begin{itemize}
+    \item \textbf{Last mile delivery with cargo bicycles}: \citet{naumov2021identifying} \replaced[id=MAHDI]{studied}{study} last mile delivery with cargo bicycles in urban areas, and found that the velocity \replaced[id=MAHDI]{and}{or} acceleration of a cargo e-bike \replaced[id=MAHDI]{depend highly}{is highly depends} on its load,
+    \replaced[id=MAHDI]{so}{that's why} the load should \replaced[id=MAHDI]{be taken}{take} into account when a \replaced[id=MAHDI]{route is selected. Their model uses a}{rout is selected, In their model use} bin packing sub-problem to assign consignments to bicycles \replaced[id=MAHDI]{and a}{while they use} TSP for routing the \replaced[id=MAHDI]{bicycles. The}{bicycles, the} combination of the two problems
+    \replaced[id=MAHDI]{is similar to}{are} the TTP, \added[id=MAHDI]{and} the authors describe their problem as similar to the TTP except that the bicycle leaves the depot fully loaded and becomes lighter, and therefore faster, at each delivery.
+    \item \textbf{Waste collection}: \citet{sarkar2024travelling} describe the collection of waste in a city as a \replaced[id=MAHDI]{TTP,}{TTP problem,} where the vehicle \replaced[id=MAHDI]{visits}{visit a} waste bins to collect waste and must not exceed the capacity of the vehicle,
+    and the growing load affects the speed and fuel consumption of the vehicle, so the order in which the waste is collected matters.
+    \item \textbf{Postal Collection}: In the same \replaced[id=MAHDI]{way,}{way} \citet{sarkar2024travelling} \replaced[id=MAHDI]{mention postal collection,}{mentioned postal collection is} where a vehicle with a limited capacity has to collect parcels or shipments from \replaced[id=MAHDI]{customers}{costumers} and transport \replaced[id=MAHDI]{them}{it} to a central depot, \added[id=MAHDI]{and} so needs to choose \added[id=MAHDI]{the order} in which \deleted[id=MAHDI]{permutation} to collect
+    items \deleted[id=MAHDI]{in a way} to maximize the \deleted[id=MAHDI]{business model} profit and \replaced[id=MAHDI]{minimize}{minimizing} the transportation cost since the weights of collected items affect the speed.
+\end{itemize}
+
+\section{Mixed-Integer Programming Model of the TTP}
+\label{sec:gurobi}
+\replaced[id=MAHDI]{Exact methods for the TTP have been, and still are, rare.}{The exact method to solve TTP was and still rare.} \citet{wu2017exact} proposed dynamic programming, branch and bound and constraint programming and solved instances with up to 20 cities.
+\deleted[id=MAHDI]{And} \citet{kapancioglu2026formulations} recently proposed mixed-integer linear programming (MILP) formulations and an exact algorithm for the TTP.
+This section \deleted[id=MAHDI]{will} presents the \replaced[id=MAHDI]{MIP model used}{mathematical modeling (MIP) that use} to solve \added[id=MAHDI]{the} TTP with \added[id=MAHDI]{the} Gurobi solver.
+\subsection{Decision Variables}
+For every ordered pair of cities $(i,j)$ with $i \neq j$, the model has three variables, and each item has one:
+\begin{itemize}
+  \item $x_{ij} \in \{0,1\}$: equal to 1 if the tour goes directly from city $i$ to city $j$;
+  \item $f_{ij} \geq 0$: the weight carried on the edge from $i$ to $j$;
+  \item $t_{ij} \geq 0$: the travel time on this edge;
+  \item $y_{ik} \in \{0,1\}$: equal to 1 if item $I_{ik}$ is picked up.
+\end{itemize}
+
+\subsection{Objective Function and Constraints}
+\textbf{Objective function}: The \replaced[id=MAHDI]{objective}{main objective function} of TTP1 is to maximize \added[id=MAHDI]{the} total profit minus the \replaced[id=MAHDI]{knapsack rent}{pack rent rate} for the total travel \replaced[id=MAHDI]{time,}{time} as in Eq.~\ref{eq:gurobi_objective}.
+\begin{equation}
+  \max\ \sum_{i=2}^{n} \sum_{k \in M_i} p_{ik}\, y_{ik} \;-\; R \sum_{i \neq j} t_{ij}.
+  \label{eq:gurobi_objective}
+\end{equation}
+\textbf{Constraints}: The model has seven \replaced[id=MAHDI]{constraints, as follows:}{constraints as follow:}
+\begin{itemize}
+  \item \textbf{Capacity}: the picked items should not exceed the knapsack capacity as in Eq.~\ref{eq:gurobi_capacity}
+  \begin{equation}
+    \sum_{i=2}^{n} \sum_{k \in M_i} w_{ik}\, y_{ik} \leq C.
+    \label{eq:gurobi_capacity}
+  \end{equation}
+
+  \item \textbf{Flow Conservation}: the thief should visit and leave every city once and only once as in Eq.~\ref{eq:gurobi_flow_conv}
+  \begin{equation}
+        \sum_{j \neq i} x_{ij} = 1, \qquad \sum_{j \neq i} x_{ji} = 1 \qquad \forall i \in N.
+    \label{eq:gurobi_flow_conv}
+  \end{equation}
+
+  \item \textbf{Weight Flow Conservation}: the knapsack weight when leaving a city is equal to the arrival knapsack weight plus the picked up weight in this city as in Eq.~\ref{eq:gurobi_weight_flow_conv}
+  \begin{equation}
+    \sum_{j \neq i} f_{ij} - \sum_{j \neq i} f_{ji} = \sum_{k \in M_i} w_{ik}\, y_{ik}
+    \qquad \forall i \in N \setminus \{1\}.
+    \label{eq:gurobi_weight_flow_conv}
+  \end{equation}
+
+  \item \textbf{Empty Start}: the thief always leaves the starting city 1 with an empty knapsack as show in Eq.~\ref{eq:gurobi_empty_start}
+  \begin{equation}
+    f_{1j} = 0 \qquad \forall j \neq 1.
+    \label{eq:gurobi_empty_start}
+  \end{equation} 
+
+\item \textbf{Linking}: weight can only be carried on edges of the tour as in Eq.~\ref{eq:gurobi_linking}
+\begin{equation}
+  f_{ij} \leq C\, x_{ij} \qquad \forall i \neq j.
+  \label{eq:gurobi_linking}
+\end{equation}
+
+\item \textbf{Travel time (big-M)}: bounds the travel time on each directed edge, where $\varphi(f_{ij})$ is a piecewise-linear approximation of the inverse velocity $1/v(f_{ij})$. 
+The big-M constant $M_{ij} = d_{ij}/v_{\min}$, representing the maximum possible travel time on edge $(i,j)$, deactivates the constraint when the edge is not used ($x_{ij} = 0$), as in Eq.~\ref{eq:gurobi_bigM}
+  \begin{equation}
+    t_{ij} \geq d_{ij}\, \varphi(f_{ij}) - M_{ij}\,(1 - x_{ij}) \qquad \forall i \neq j.
+    \label{eq:gurobi_bigM}
+  \end{equation}
+
+  \item \textbf{Subtour Elimination}: the tour should be one cycle through all the cities, not several separate cycles (subtours), as in Eq.~\ref{eq:gurobi_subtour}
+  \begin{equation}
+    \sum_{i \in S} \sum_{j \in S,\, j \neq i} x_{ij} \leq |S| - 1
+    \qquad \forall S \subset N,\ 2 \leq |S| \leq n-1.
+    \label{eq:gurobi_subtour}
+  \end{equation}
+\end{itemize}
+\textbf{Setting and Instances}: Gurobi 13.0.3 with \replaced[id=MAHDI]{an academic license}{academic licence} was used, the time budget was 600 \replaced[id=MAHDI]{seconds per instance,}{sec per instances,} and 600 instances \replaced[id=MAHDI]{of}{with} different sizes \replaced[id=MAHDI]{were used, as listed}{was used as} in Table~\ref{tab:gurobi_instances}.
+\added[id=MAHDI]{These instances are those of} \addedcite{\citet{khemakhem2027lean}}\added[id=MAHDI]{. The 480 instances toy-11 to toy-41 were generated with the rules of the benchmark library, with 11 to 41 cities, four item factors, three knapsack types and ten capacity categories, and the 120 instances of eil51 are the smallest instances of the library itself.}
+
+\section{List-Based Model of the TTP}
+\label{sec:hexaly}
+Hexaly Optimizer is a solver for \replaced[id=MAHDI]{optimization}{optimisation} models written in a non-linear and set-based \replaced[id=MAHDI]{modeling formalism. It}{modelling formalism, it} explores the search space defined by the model for near optimal solutions to the given objective. 
+Its models can use list decisions, which represent ordered collections of distinct values, Boolean decisions, and non-linear operators such as division, square root, and rounding up. 
+This section presents the mathematical model used to solve the TTP with the Hexaly solver; unlike the Gurobi model in Section~\ref{sec:gurobi}, it requires no piecewise-linear approximation.
+\addedcite{\citet{khemakhem2027lean}} \added[id=MAHDI]{studied such Hexaly models of the TTP and proposed a lean expression graph that makes the model smaller and the search faster.}
+
+\subsection{Decision Variables}
+The model has one list variable for the tour, and each item has one Boolean variable:
+\begin{itemize}
+  \item $L = (L_1, \dots, L_{n-1})$: a list variable that holds the cities visited after city $1$, in the order of the tour; the values in a list are all different. Where city $1$ is the start and the end of the tour, written $L_0 = L_n = 1$;
+  \item $y_{ik} \in \{0,1\}$: equal to 1 if item $I_{ik}$ is picked up.
+\end{itemize}
+
+\subsection{Expressions}
+The model computes four expressions from the decision variables, exactly and without approximation:
+\begin{itemize}
+  \item \textbf{Picked Weight}: the total weight of the items picked up in city $i$ as in Eq.~\ref{eq:hexaly_picked}
+  \begin{equation}
+    \omega_i = \sum_{k \in M_i} w_{ik}\, y_{ik} \qquad \forall i \in N.
+    \label{eq:hexaly_picked}
+  \end{equation}
+
+  \item \textbf{Carried Weight}: the knapsack weight when the thief leaves city $L_j$ equal to the knapsack weight when leaving the previous city plus the picked up weight in city $L_j$, built as a recursive array as in Eq.~\ref{eq:hexaly_weight}
+  \begin{equation}
+    W_0 = 0, \qquad W_j = W_{j-1} + \omega_{L_j} \qquad j = 1, \dots, n-1.
+    \label{eq:hexaly_weight}
+  \end{equation}
+
+  \item \textbf{Distance}: the Euclidean distance between two coordinates $(X_i, Y_i)$ of the cities as in Eq.~\ref{eq:hexaly_distance}
+  \begin{equation}
+    d_{ij} = \left\lceil \sqrt{(X_i - X_j)^2 + (Y_i - Y_j)^2}\, \right\rceil.
+    \label{eq:hexaly_distance}
+  \end{equation}
+
+  \item \textbf{Travel Time}: the total travel time of the tour, where each distance is divided by the velocity $v_{\max} - \nu W_j$ with the knapsack weight carried on that edge as in Eq.~\ref{eq:hexaly_time}
+  \begin{equation}
+    T = \sum_{j=0}^{n-1} \frac{d_{L_j L_{j+1}}}{v_{\max} - \nu W_j}.
+    \label{eq:hexaly_time}
+  \end{equation}
+\end{itemize}
+
+\subsection{Objective Function and Constraints}
+\textbf{Objective function}: The \replaced[id=MAHDI]{objective}{main objective function} of TTP1 is to maximize \added[id=MAHDI]{the} total profit minus the \replaced[id=MAHDI]{knapsack rent}{pack rent rate} for the total travel time \replaced[id=MAHDI]{$T$,}{$T$} as in Eq.~\ref{eq:hexaly_objective}.
+\begin{equation}
+  \max\ \sum_{i=2}^{n} \sum_{k \in M_i} p_{ik}\, y_{ik} \;-\; R\, T.
+  \label{eq:hexaly_objective}
+\end{equation}
+
+\textbf{Constraints}: The model has two constraints as follows:
+\begin{itemize}
+  \item \textbf{All Cities Visited}: the list should contain all the $n-1$ cities after city $1$, so the thief visits every city once and only once as in Eq.~\ref{eq:hexaly_count}
+  \begin{equation}
+    |L| = n - 1.
+    \label{eq:hexaly_count}
+  \end{equation}
+
+  \item \textbf{Capacity}: the picked items should not exceed the knapsack capacity as in Eq.~\ref{eq:hexaly_capacity}
+  \begin{equation}
+    \sum_{i=2}^{n} \sum_{k \in M_i} w_{ik}\, y_{ik} \leq C.
+    \label{eq:hexaly_capacity}
+  \end{equation}
+\end{itemize}
+
+\section[Conclusion]{\addedcite{Conclusion}}
+\added[id=MAHDI]{This chapter introduced the TTP, from its origin in 2013 to TTP1, the version studied in this thesis. It defined TTP1 and showed with a small example how the tour and the packing plan interact through the speed of the thief. It then presented the 60 benchmark instances used in the experiments and some applications of the TTP, and formulated TTP1 as a mixed-integer programming model for Gurobi and as a list-based model for Hexaly. The next chapter reviews the methods proposed for the TTP and its variants.}

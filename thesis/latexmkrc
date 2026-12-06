@@ -1,0 +1,34 @@
+# latexmkrc -- read by latexmk (and by the LaTeX Workshop extension of VS Code,
+# which runs latexmk) when thesis.tex is compiled in this folder.
+#
+# It reads the version chosen at the top of thesis.tex,
+#     \providecommand{\thesisversion}{clean}    or    {markup}
+# and writes thesis_clean.pdf or thesis_markup.pdf next to thesis.tex.
+# The environment variable THESIS_VERSION=clean|markup overrides the file
+# (used by the Makefile to build both versions).
+#
+# The auxiliary files go to a temporary folder, so the thesis folder keeps
+# only the sources and the two PDFs (Google Drive sync can corrupt files
+# that are read right after being written).
+
+my $v = $ENV{THESIS_VERSION} // '';
+if ($v eq '' && open(my $fh, '<', 'thesis.tex')) {
+    while (my $line = <$fh>) {
+        if ($line =~ /^\s*\\providecommand\{\\thesisversion\}\{(\w+)\}/) { $v = $1; last; }
+    }
+    close $fh;
+}
+$v = ($v eq 'markup') ? 'markup' : 'clean';
+
+@default_files = ('thesis.tex');
+$pdf_mode      = 1;
+$jobname       = "thesis_$v";
+$pre_tex_code  = "\\def\\thesisversion{$v}";
+$pdflatex      = 'pdflatex -synctex=1 %O %P';
+$aux_dir       = ($ENV{TMPDIR} // '/tmp') . "/mmails_thesis_build_$v";
+$out_dir       = '.';
+
+# VS Code (LaTeX Workshop) passes -auxdir=<thesis folder>, which would put the
+# auxiliary files back in the thesis folder. This file is read before the
+# command line, so drop that option here and keep the temporary folder above.
+@ARGV = grep { !/^--?(aux-directory|auxdir)=/ } @ARGV;

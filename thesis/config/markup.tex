@@ -1,0 +1,56 @@
+% =====================================================================
+% markup.tex -- one source, two versions
+%
+%   \thesisversion clean  -> \markupfalse : edits applied, no marks
+%   \thesisversion markup -> \markuptrue  : additions, deletions and
+%                                          reviewer comments shown in color
+%   (\thesisversion is set at the top of thesis.tex)
+%
+% Mark every edit of the supervisor in the chapters with:
+%   \added[id=MAHDI]{new text}
+%   \deleted[id=MAHDI]{old text}
+%   \replaced[id=MAHDI]{new text}{old text}
+%   \comment[id=MAHDI]{remark for the students}
+% =====================================================================
+
+% \ifmarkup is defined in thesis.tex; this guard is only a fallback.
+\ifcsname ifmarkup\endcsname\else
+  \expandafter\newif\csname ifmarkup\endcsname
+\fi
+
+\ifmarkup
+  \usepackage[draft,commandnameprefix=ifneeded,commentmarkup=footnote]{changes}
+\else
+  \usepackage[final,commandnameprefix=ifneeded]{changes}
+\fi
+
+\definechangesauthor[name={Mahdi}, color=green!50!black]{MAHDI}
+
+% Marked-up style: old text struck through in red, new text in green,
+% no author tag after each change.
+\colorlet{markupnew}{green!50!black}
+\colorlet{markupold}{red!80!black}
+\setaddedmarkup{\textcolor{markupnew}{#1}}
+\setdeletedmarkup{\textcolor{markupold}{\sout{#1}}}
+\setauthormarkup{}
+
+% In the marked-up version a replacement reads "old (struck) new",
+% in that order, with a space between them.
+\ifmarkup
+  \RenewDocumentCommand{\replaced}{O{} m m}{\deleted[#1]{#3} \added[#1]{#2}}
+\fi
+
+% A citation added by the supervisor: green in the marked-up version.
+\newcommand{\addedcite}[1]{\ifmarkup\textcolor{markupnew}{#1}\else#1\fi}
+
+% Remarks for the students (\comment) stand out in the marked-up version:
+% a yellow "TO DO" tag in the text and a yellow box around the footnote.
+\definecolor{todobg}{RGB}{255,235,120}
+\definecolor{todofg}{RGB}{180,0,0}
+\ifmarkup
+  \setcommentmarkup{%
+    \colorbox{todobg}{\scriptsize\bfseries\textcolor{todofg}{TO DO}}%
+    \footnote{\colorbox{todobg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{black}\textbf{\textcolor{todofg}{TO DO [\arabic{authorcommentcount}]}} #1}}}%
+  }
+\fi
